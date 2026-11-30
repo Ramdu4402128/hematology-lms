@@ -120,7 +120,7 @@ button:disabled { cursor: not-allowed; }
 #svg { display: block; width: 100%; height: auto; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 .cell polygon { stroke: var(--panel-2); stroke-width: 1.5; }
 .k-wall polygon { fill: var(--wall); }
-.k-lumen polygon { fill: var(--lumen); }
+.k-lumen polygon { fill: rgba(36,20,26,0.55); }
 .k-vwf polygon { fill: var(--vwf); }
 .k-leak polygon { fill: var(--leak); }
 .k-leak.sealed polygon { fill: var(--sealed); }
@@ -257,20 +257,91 @@ button:disabled { cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) {
   .tok, .bar i { transition: none !important; }
 }
+
+/* ambient flow layer sits behind the board, the interactive hexes stay SVG */
+.board { isolation: isolate; }
+.board::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(8,4,5,0.55) 100%);
+}
+/* the tick belongs beside the step name, not on a line of its own */
+.ladder li.done::after { content: none; }
+canvas.flowfx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.board > svg#svg { position: relative; z-index: 1; }
+.tok .spikes { display: none; }
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
-    <symbol id="kled" viewBox="0 0 100 110">
-      <circle cx="24" cy="24" r="14" fill="#F2A24E"/><circle cx="76" cy="24" r="14" fill="#F2A24E"/>
-      <ellipse cx="34" cy="100" rx="11" ry="8" fill="#E08E3C"/><ellipse cx="66" cy="100" rx="11" ry="8" fill="#E08E3C"/>
-      <ellipse cx="50" cy="60" rx="38" ry="40" fill="#F2A24E"/><ellipse cx="42" cy="44" rx="20" ry="14" fill="#F7B96A" opacity="0.5"/>
-      <circle cx="37" cy="47" r="10" fill="#FFF8EE"/><path d="M30 49 q7 -8 14 0" stroke="#3B2416" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <circle cx="64" cy="47" r="11" fill="#FFF8EE"/><circle cx="64" cy="48" r="7.5" fill="#4A2A14"/><circle cx="66.5" cy="45" r="2.2" fill="#FFFFFF"/>
-      <path d="M43 57 q7 11 14 0 z" fill="#C2263A"/><ellipse cx="50" cy="62" rx="4" ry="2.4" fill="#FF8A98"/>
-      <g transform="rotate(-8 50 76)"><rect x="25" y="68" width="50" height="16" rx="7" fill="#F7C58A" stroke="#D9822F" stroke-width="1.5"/><rect x="43" y="70" width="14" height="12" rx="2" fill="#E9AE6C"/><circle cx="32" cy="73" r="1.3" fill="#D9822F"/><circle cx="36" cy="79" r="1.3" fill="#D9822F"/><circle cx="64" cy="73" r="1.3" fill="#D9822F"/><circle cx="68" cy="79" r="1.3" fill="#D9822F"/></g>
-      <ellipse cx="21" cy="76" rx="11" ry="10" fill="#EE9C48"/><ellipse cx="79" cy="76" rx="11" ry="10" fill="#EE9C48"/>
+    <radialGradient id="kBody" cx="34%" cy="26%" r="84%">
+      <stop offset="0" stop-color="#FBCB93"/>
+      <stop offset="46%" stop-color="#F0A454"/>
+      <stop offset="100%" stop-color="#D07E2C"/>
+    </radialGradient>
+    <radialGradient id="kLimb" cx="34%" cy="28%" r="88%">
+      <stop offset="0" stop-color="#F7BB7B"/>
+      <stop offset="100%" stop-color="#D5832F"/>
+    </radialGradient>
+    <radialGradient id="kNpc" cx="34%" cy="28%" r="80%">
+      <stop offset="0" stop-color="#F6E6BE"/>
+      <stop offset="100%" stop-color="#D9C28C"/>
+    </radialGradient>
+    <radialGradient id="kRbc" cx="36%" cy="30%" r="80%">
+      <stop offset="0" stop-color="#B53B45"/>
+      <stop offset="70%" stop-color="#8F2A33"/>
+      <stop offset="100%" stop-color="#6A1C24"/>
+    </radialGradient>
+    <!-- felt grain for the mascot's body -->
+    <filter id="kFelt" x="-8%" y="-8%" width="116%" height="116%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="3" seed="7" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.55  0 0 0 0 0.35  0 0 0 0 0.12  0 0 0 0.5 0" result="grain"/>
+      <feComposite in="grain" in2="SourceAlpha" operator="in" result="clipped"/>
+      <feBlend in="SourceGraphic" in2="clipped" mode="overlay"/>
+    </filter>
+    <!-- living tissue: wavy edges and mottled colour for the vessel wall -->
+    <filter id="wallTex" x="-6%" y="-6%" width="112%" height="112%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035 0.07" numOctaves="3" seed="3" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="4" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="n2"/>
+      <feColorMatrix in="n2" type="matrix" values="0 0 0 0 0.35  0 0 0 0 0.12  0 0 0 0 0.18  0 0 0 0.35 0" result="spots"/>
+      <feComposite in="spots" in2="d" operator="in" result="spotsIn"/>
+      <feBlend in="d" in2="spotsIn" mode="multiply"/>
+    </filter>
+    <filter id="psGlow" x="-70%" y="-70%" width="240%" height="240%">
+      <feGaussianBlur stdDeviation="3.2"/>
+    </filter>
+    <symbol id="kled" viewBox="0 0 100 112">
+      <!-- pseudopods, shown by setting --kled-pods: inline on the <use> -->
+      <g style="display:var(--kled-pods,none)" fill="url(#kLimb)">
+        <ellipse cx="14" cy="50" rx="8.5" ry="5.5" transform="rotate(-24 14 50)"/>
+        <ellipse cx="20" cy="31" rx="7.5" ry="5" transform="rotate(-48 20 31)"/>
+        <ellipse cx="50" cy="20" rx="6" ry="8"/>
+        <ellipse cx="80" cy="31" rx="7.5" ry="5" transform="rotate(48 80 31)"/>
+        <ellipse cx="86" cy="50" rx="8.5" ry="5.5" transform="rotate(24 86 50)"/>
+        <ellipse cx="88" cy="74" rx="8" ry="5.5" transform="rotate(-14 88 74)"/>
+        <ellipse cx="70" cy="95" rx="7" ry="5.5" transform="rotate(38 70 95)"/>
+        <ellipse cx="30" cy="95" rx="7" ry="5.5" transform="rotate(-38 30 95)"/>
+        <ellipse cx="12" cy="74" rx="8" ry="5.5" transform="rotate(14 12 74)"/>
+      </g>
+      <circle cx="23" cy="24" r="13.5" fill="url(#kLimb)"/>
+      <circle cx="77" cy="24" r="13.5" fill="url(#kLimb)"/>
+      <ellipse cx="36" cy="103" rx="9.5" ry="7.5" fill="url(#kLimb)"/>
+      <ellipse cx="64" cy="103" rx="9.5" ry="7.5" fill="url(#kLimb)"/>
+      <ellipse cx="17" cy="73" rx="7.5" ry="12" transform="rotate(14 17 73)" fill="url(#kLimb)"/>
+      <ellipse cx="83" cy="73" rx="7.5" ry="12" transform="rotate(-14 83 73)" fill="url(#kLimb)"/>
+      <path d="M50 25 C69 25 83 42 84 64 C85 87 71 101 50 101 C29 101 15 87 16 64 C17 42 31 25 50 25 Z" fill="url(#kBody)" filter="url(#kFelt)"/>
+      <ellipse cx="36" cy="41" rx="17" ry="11" fill="#FFFFFF" opacity="0.15"/>
+      <ellipse cx="37" cy="51" rx="11.5" ry="13" fill="#F7ECDB"/>
+      <ellipse cx="63" cy="51" rx="11.5" ry="13" fill="#F7ECDB"/>
+      <ellipse cx="38.6" cy="52" rx="9.2" ry="10.6" fill="#19120F"/>
+      <ellipse cx="61.4" cy="52" rx="9.2" ry="10.6" fill="#19120F"/>
+      <circle cx="35.2" cy="47" r="3.2" fill="#FFFFFF"/>
+      <circle cx="58" cy="47" r="3.2" fill="#FFFFFF"/>
+      <circle cx="42" cy="57.5" r="1.5" fill="#FFFFFF" opacity="0.75"/>
+      <circle cx="64.8" cy="57.5" r="1.5" fill="#FFFFFF" opacity="0.75"/>
+      <path d="M44 63 Q50 61.4 56 63 Q50 72 44 63 Z" fill="#8E2130"/>
+      <ellipse cx="50" cy="68.2" rx="3.4" ry="2.2" fill="#E3606A"/>
     </symbol>
   </defs>
 </svg>
@@ -396,6 +467,135 @@ button:disabled { cursor: not-allowed; }
   <div class="sheet" id="sumBody"></div>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.4.2/pixi.min.js"></script>
+<script>
+/* Ambient plasma-flow layer behind the hex board.
+   Particle speed follows the stage's own velocity profile, so the picture of laminar flow
+   (fast mid-stream, slow at the wall) is the same one the rules use.
+   Renders through PixiJS when it loaded; falls back to Canvas2D, and to one still frame
+   when the viewer asks for reduced motion. */
+window.KledFX = (function () {
+  'use strict';
+  function streakTexture(tint) {
+    var c = document.createElement('canvas');
+    c.width = 64; c.height = 8;
+    var g = c.getContext('2d');
+    var grad = g.createLinearGradient(0, 0, 64, 0);
+    grad.addColorStop(0, 'rgba(255,255,255,0)');
+    grad.addColorStop(0.45, 'rgba(255,255,255,0.95)');
+    grad.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = grad;
+    g.beginPath();
+    if (g.roundRect) g.roundRect(0, 1.5, 64, 5, 2.5); else g.rect(0, 1.5, 64, 5);
+    g.fill();
+    return c;
+  }
+  function start(host, opts) {
+    if (!host) return null;
+    opts = opts || {};
+    var tint = opts.tint || 0xFFC8A6;
+    var speedAt = opts.speed || function () { return 1; };
+    var base = opts.base || 0.055;              // screen widths per second at speed 1
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    var canvas = document.createElement('canvas');
+    canvas.className = 'flowfx';
+    canvas.setAttribute('aria-hidden', 'true');
+    host.insertBefore(canvas, host.firstChild);
+
+    var dpr = Math.min(2, window.devicePixelRatio || 1), rgb = 'rgba(255,255,255,';
+    var w = 0, h = 0, parts = [], app = null, sprites = null, ctx = null, tex = null, raf = 0, last = 0;
+
+    function makeParts() {
+      var n = Math.max(30, Math.min(95, Math.round(w * h / 7500)));
+      parts = [];
+      for (var i = 0; i < n; i++) {
+        var y = Math.random();
+        var sp0 = speedAt(y);
+        parts.push({ x: Math.random(), y: y, s: sp0, len: (0.55 + sp0 * 0.42) * (0.7 + Math.random()), a: 0.18 + Math.random() * 0.34 });
+      }
+    }
+    function resize() {
+      var r = host.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      w = r.width; h = r.height;
+      canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      if (app) { app.renderer.resize(canvas.width, canvas.height); }
+      if (!parts.length) makeParts();
+      if (sprites) syncSprites();
+      draw(0);
+    }
+    function syncSprites() {
+      while (sprites.length > parts.length) { var s = sprites.pop(); s.destroy(); }
+      while (sprites.length < parts.length) {
+        var sp = new window.PIXI.Sprite(tex);
+        sp.anchor.set(0.5); sp.tint = tint; sp.blendMode = window.PIXI.BLEND_MODES.ADD;
+        app.stage.addChild(sp); sprites.push(sp);
+      }
+    }
+    function step(dt) {
+      for (var i = 0; i < parts.length; i++) {
+        var p = parts[i];
+        p.x += base * p.s * dt;
+        if (p.x > 1.08) { p.x = -0.1 - Math.random() * 0.1; p.y = Math.random(); p.s = speedAt(p.y); p.len = (0.55 + p.s * 0.42) * (0.7 + Math.random()); }
+      }
+    }
+    function draw() {
+      if (app) {
+        for (var i = 0; i < parts.length; i++) {
+          var p = parts[i], sp = sprites[i];
+          sp.x = p.x * canvas.width; sp.y = p.y * canvas.height;
+          sp.scale.set(p.len * dpr * 0.75, dpr * 0.75);
+          sp.alpha = p.a;
+        }
+        app.renderer.render(app.stage);
+        return;
+      }
+      if (!ctx) return;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.scale(dpr, dpr);
+      for (var j = 0; j < parts.length; j++) {
+        var q = parts[j], x = q.x * w, y = q.y * h, L = q.len * 26;
+        var g2 = ctx.createLinearGradient(x - L / 2, 0, x + L / 2, 0);
+        g2.addColorStop(0, rgb + '0)');
+        g2.addColorStop(0.45, rgb + q.a.toFixed(3) + ')');
+        g2.addColorStop(1, rgb + '0)');
+        ctx.strokeStyle = g2;
+        ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(x - L / 2, y); ctx.lineTo(x + L / 2, y); ctx.stroke();
+      }
+    }
+    function frame(t) {
+      raf = requestAnimationFrame(frame);
+      if (document.hidden) { last = t; return; }
+      var dt = last ? Math.min(0.06, (t - last) / 1000) : 0.016;
+      last = t;
+      step(dt); draw();
+    }
+
+    if (window.PIXI) {
+      try {
+        app = new window.PIXI.Application({ view: canvas, backgroundAlpha: 0, antialias: true, autoStart: false, width: 300, height: 150 });
+        tex = window.PIXI.Texture.from(streakTexture());
+        sprites = [];
+      } catch (err) { app = null; sprites = null; }
+    }
+    if (!app) {
+      ctx = canvas.getContext('2d');
+      if (!ctx) { canvas.remove(); return null; }
+      rgb = 'rgba(' + ((tint >> 16) & 255) + ',' + ((tint >> 8) & 255) + ',' + (tint & 255) + ',';
+    }
+    resize();
+    if (window.ResizeObserver) { var ro = new ResizeObserver(resize); ro.observe(host); }
+    else window.addEventListener('resize', resize);
+    if (!still) raf = requestAnimationFrame(frame);
+    return { stop: function () { cancelAnimationFrame(raf); if (app) app.destroy(false); canvas.remove(); } };
+  }
+  return { start: start };
+})();
+</script>
 <script>
 (function () {
   'use strict';
@@ -709,7 +909,7 @@ button:disabled { cursor: not-allowed; }
 
   // ---------- Rendering ----------
   var svg = document.getElementById('svg');
-  var cellEls = {}, tokEls = {}, gCells, gFields, gToks;
+  var cellEls = {}, tokEls = {}, gWall, gCells, gFields, gToks;
   function el(name, attrs, parent) {
     var n = document.createElementNS(NS, name);
     for (var k in attrs) n.setAttribute(k, attrs[k]);
@@ -736,6 +936,7 @@ button:disabled { cursor: not-allowed; }
     }
     el('path', { class: 'curve', d: 'M3 ' + cy(0, 0) + ' Q ' + (3 + 40) + ' ' + cy(0, 3) + ' 3 ' + cy(0, 6) }, prof);
 
+    gWall = el('g', { filter: 'url(#wallTex)' }, svg);
     gCells = el('g', {}, svg);
     gFields = el('g', {}, svg);
     gToks = el('g', {}, svg);
@@ -743,7 +944,7 @@ button:disabled { cursor: not-allowed; }
     for (var c = 0; c < COLS; c++) {
       for (var rr = 0; rr < ROWS; rr++) {
         var k = kindOf(c, rr);
-        var g = el('g', { class: 'cell k-' + k, 'data-c': c, 'data-r': rr }, gCells);
+        var g = el('g', { class: 'cell k-' + k, 'data-c': c, 'data-r': rr }, k === 'wall' ? gWall : gCells);
         el('polygon', { points: hexPts(cx(c), cy(c, rr), S - 0.8) }, g);
         if (k === 'vwf' || k === 'leak') {
           var t = el('text', { x: cx(c), y: cy(c, rr) + 3.5 }, g);
@@ -760,21 +961,19 @@ button:disabled { cursor: not-allowed; }
     if (e.kind === 'player') {
       el('line', { class: 'tether', x1: 0, y1: 6, x2: 4, y2: HH * 0.62 }, g);
       el('circle', { class: 'glow', r: 18, cx: 0, cy: 0 }, g);
-      var sp = el('g', { class: 'spikes' }, g);
-      for (var i = 0; i < 8; i++) { var a = Math.PI / 4 * i; el('circle', { cx: (Math.cos(a) * 16).toFixed(1), cy: (Math.sin(a) * 16).toFixed(1), r: 3 }, sp); }
       var an = el('g', { class: 'anchor' }, g);
       el('rect', { x: -12, y: 13, width: 24, height: 4, rx: 2 }, an);
-      el('use', { href: '#kled', x: -15, y: -17, width: 30, height: 33 }, g);
+      el('use', { href: '#kled', x: -15, y: -18, width: 30, height: 34 }, g);
       var lk = el('g', { class: 'link' }, g);
       el('line', { x1: -19, y1: 0, x2: -14, y2: 0 }, lk); el('line', { x1: 14, y1: 0, x2: 19, y2: 0 }, lk);
       g.classList.add('hero-glow');
     } else if (e.kind === 'npc') {
-      el('ellipse', { class: 'npc-flow', rx: 9, ry: 5 }, g);
-      el('ellipse', { class: 'npc-plug', rx: 11, ry: 7 }, g);
+      el('ellipse', { class: 'npc-flow', rx: 9, ry: 5, fill: 'url(#kNpc)' }, g);
+      el('ellipse', { class: 'npc-plug', rx: 11, ry: 7, fill: 'url(#kNpc)' }, g);
       var lk2 = el('g', { class: 'link' }, g);
       el('line', { x1: -16, y1: 0, x2: -11, y2: 0 }, lk2); el('line', { x1: 11, y1: 0, x2: 16, y2: 0 }, lk2);
     } else {
-      el('circle', { class: 'rbc-o', r: 11 }, g);
+      el('circle', { class: 'rbc-o', r: 11, fill: 'url(#kRbc)' }, g);
       el('circle', { class: 'rbc-i', r: 5.5 }, g);
     }
     tokEls[e.id] = g;
@@ -798,6 +997,7 @@ button:disabled { cursor: not-allowed; }
       if (e.kind === 'npc') cls += e.state === 'plug' ? ' plug' : ' flowing';
       if (e.stable) cls += ' stable';
       g.setAttribute('class', cls);
+      if (e.kind === 'player') g.style.setProperty('--kled-pods', e.state === 'activated' ? 'inline' : 'none');
       var np = g.querySelector('.npc-plug'), nf = g.querySelector('.npc-flow');
       if (np) { np.style.display = e.state === 'plug' ? '' : 'none'; nf.style.display = e.state === 'plug' ? 'none' : ''; }
     });
@@ -873,7 +1073,7 @@ button:disabled { cursor: not-allowed; }
     var order = ['resting', 'tethered', 'adhered', 'activated'], idx = order.indexOf(p.state);
     document.getElementById('ladder').innerHTML = LADDER.map(function (s, i) {
       var cls = i === idx ? 'now' : i < idx ? 'done' : '';
-      return '<li class="' + cls + '"' + (i === idx ? ' aria-current="step"' : '') + '>' + s.t + '<small>' + s.d + '</small></li>';
+      return '<li class="' + cls + '"' + (i === idx ? ' aria-current="step"' : '') + '>' + s.t + (i < idx ? ' ✓' : '') + '<small>' + s.d + '</small></li>';
     }).join('');
     document.getElementById('ladWarn').textContent = p.state === 'tethered'
       ? 'พันธะ GPIb–vWF จับ-ปล่อยเร็ว จบเทิร์นแล้วจะกลิ้งไป 1 ช่อง ถ้าพ้นแนว vWF จะหลุด'
@@ -1071,6 +1271,10 @@ button:disabled { cursor: not-allowed; }
   newGame(20261129);
   buildBoard();
   render();
+  if (window.KledFX) window.KledFX.start(svg.parentNode, {
+    tint: 0xFFB184, base: 0.08,
+    speed: function (y) { return SPEED[Math.round(y * (ROWS - 1))] || 0.6; }
+  });
   window.__thrombo = { get state() { return G; }, endTurn: endTurn, doAction: doAction, moveTo: moveTo };
 })();
 </script>
