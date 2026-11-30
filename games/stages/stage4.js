@@ -25,6 +25,8 @@ window.STAGES[4] = (function () {
     cols: 12, rows: 6, ap: 3, maxB: 24, maxT: 10, holdTurns: 2,
     speed: { 1: 1, 2: 2, 3: 2, 4: 1 },
     flowTint: 0xFFB49A, flowBase: 0.06,
+    art: 'stage4',
+    artRect: function (W, H) { var h = H * 1.12, w = h * 16 / 9; return { x: (W - w) / 2, y: H * 0.829 - h * 0.82, w: w, h: h }; },
     mission: 'เชื่อมเกล็ดเลือดให้ปิดแผลเยื่อบุจมูกครบ 3 ช่อง และให้ก้อนอยู่ได้ 1 เทิร์น',
     boardLabel: 'ภาพตัดของหลอดเลือดในเยื่อบุจมูก',
     holdNote: 'ก้อนเชื่อมปิดแผลครบแล้ว รออีก 1 เทิร์นว่าทนแรงไหลได้',

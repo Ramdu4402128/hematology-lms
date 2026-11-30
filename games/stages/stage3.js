@@ -14,6 +14,8 @@ window.STAGES[3] = (function () {
     cols: 12, rows: 6, ap: 3, maxB: 24, maxT: 10, holdTurns: 2,
     speed: { 1: 1, 2: 2, 3: 2, 4: 1 },
     flowTint: 0xFFBE96, flowBase: 0.06,
+    art: 'stage3',
+    artRect: function (W, H) { var h = H * 1.12, w = h * 16 / 9; return { x: (W - w) / 2, y: H * 0.829 - h * 0.80, w: w, h: h }; },
     mission: 'ปิดแผลเบ้าฟัน 4 ช่องด้วยก้อนเกล็ดเลือดที่เชื่อมแน่น และให้ก้อนอยู่ได้ 1 เทิร์น',
     boardLabel: 'ภาพตัดของหลอดเลือดในเบ้าฟันหลังถอนฟัน',
     holdNote: 'เบ้าฟันถูกปิดครบแล้ว รออีก 1 เทิร์นให้ก้อนอยู่ตัว',

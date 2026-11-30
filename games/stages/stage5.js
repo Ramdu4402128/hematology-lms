@@ -16,6 +16,8 @@ window.STAGES[5] = (function () {
     cols: 12, rows: 7, ap: 3, maxB: 22, maxT: 10, holdTurns: 2,
     speed: { 1: 1, 2: 1, 3: 2, 4: 1, 5: 1 },
     flowTint: 0xE88C94, flowBase: 0.042,
+    art: 'stage5',
+    artRect: function (W, H) { var h = H * 1.15, w = h * 16 / 9; return { x: (W - w) / 2, y: H * 0.851 - h * 0.75, w: w, h: h }; },
     mission: 'ก้อนอุดเกล็ดเลือดปิดแผลไว้แล้วแต่ยังซึม ต้องสร้าง fibrin คลุมแผลทั้ง 3 ช่อง เชื่อมไขว้ด้วย FXIIIa แล้วปิดระบบให้ทัน',
     boardLabel: 'ภาพตัดของหลอดเลือดดำ ผนังล่างมีเซลล์ที่มี tissue factor และช่องแผลที่มีก้อนอุดเกล็ดเลือด',
     holdNote: 'ลิ่มเชื่อมไขว้แล้วและหยุดสร้าง thrombin รอดูอีก 1 เทิร์นว่าลิ่มอยู่ตัว',
