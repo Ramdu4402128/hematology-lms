@@ -1,0 +1,2410 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thrombocyte 3D ต้นแบบ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
+<style>
+/* Thrombocyte — shared look for every stage.
+   Dark microscope-field palette agreed in the stage 2 mockup. One deliberate theme, no light variant.
+   Layout: stage board centre, cell state left, balance and log right; one column on phones. */
+:root {
+  color-scheme: dark;
+  --bg: #0E0709;
+  --panel: #1C1013;
+  --panel-2: #170D10;
+  --raise: #281619;
+  --line: #3A2328;
+  --line-2: #6B4A52;
+  --fg: #F4EAE5;
+  --fg-2: #BBA8A3;
+  --fg-3: #94817C;
+  --gold: #F2B84B;
+  --gold-soft: rgba(242, 184, 75, 0.14);
+  --bleed: #F7A65C;
+  --bleed-bar: #F76B15;
+  --thromb: #9AA8FF;
+  --thromb-bar: #7C8CF8;
+  --good: #8FD8A6;
+  --bad: #FF9A9A;
+  --teal: #5ED6C2;
+  --font-display: 'Bai Jamjuree', 'IBM Plex Sans Thai', system-ui, sans-serif;
+  --font-body: 'IBM Plex Sans Thai', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+button { font-family: inherit; color: inherit; cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.wrap {
+  max-width: 1340px;
+  margin: 0 auto;
+  padding-block: 12px 28px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- header ---------- */
+.top {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px;
+  padding-bottom: 12px; border-bottom: 1px solid var(--line); margin-bottom: 14px;
+}
+.brand { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-width: 0; }
+.brand b { font-family: var(--font-display); font-weight: 700; font-size: 19px; color: var(--gold); letter-spacing: .04em; }
+.brand .stage { color: var(--fg-2); }
+.chip { padding: 2px 10px; border: 1px solid var(--line-2); border-radius: 999px; font-size: 12px; white-space: nowrap; }
+.chip.phase { background: var(--gold-soft); border-color: var(--gold); }
+.top-r { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; color: var(--fg-2); }
+.top-r b { color: var(--fg); font-variant-numeric: tabular-nums; }
+.btn-ghost {
+  background: linear-gradient(180deg, #2E1C20, #221316); border: 2px solid #120A0C; border-radius: 10px;
+  padding: 6px 12px; min-height: 40px; font-size: 13px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 2px 0 #0C0607;
+}
+.btn-ghost:hover { border-color: var(--line-2); filter: brightness(1.12); }
+.btn-ghost:active { transform: translateY(2px); box-shadow: none; }
+.turn-badge {
+  display: inline-flex; align-items: center; gap: 7px; padding: 4px 12px 4px 10px; border-radius: 999px;
+  background: linear-gradient(180deg, #33201F, #1E1214); border: 2px solid #120A0C;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+}
+.turn-badge i { font-style: normal; font-size: 11px; color: var(--fg-2); letter-spacing: .04em; }
+.turn-badge b { font-family: var(--font-display); font-weight: 700; font-size: 18px; color: var(--gold); font-variant-numeric: tabular-nums; }
+.logo { font-family: var(--font-display); font-weight: 700; letter-spacing: .04em; line-height: 1; display: inline-block; }
+.logo .l1 { color: #FFE2A6; }
+.logo .l2 { color: var(--gold); }
+.logo.big { font-size: 36px; text-shadow:
+  -2px 0 #3A1708, 2px 0 #3A1708, 0 -2px #3A1708, -2px -2px #3A1708, 2px -2px #3A1708,
+  0 3px 0 #8A3F12, 0 5px 0 #5A270B, 0 7px 0 #3A1708, 0 11px 16px rgba(0,0,0,.6); }
+.logo.small { font-size: 20px; margin-bottom: 4px; text-shadow:
+  -1.5px 0 #3A1708, 1.5px 0 #3A1708, 0 -1.5px #3A1708, 0 2px 0 #8A3F12, 0 4px 0 #3A1708, 0 6px 10px rgba(0,0,0,.5); }
+.hero-kled { filter: drop-shadow(0 10px 14px rgba(0,0,0,.55)); }
+
+/* ---------- layout ---------- */
+.layout { display: grid; gap: 14px; grid-template-columns: 1fr; grid-template-areas: "balance" "board" "coach" "cell" "log" "legend"; }
+@media (min-width: 1040px) {
+  .layout {
+    grid-template-columns: 250px minmax(0, 1fr) 280px;
+    grid-template-areas: "cell board balance" "cell board coach" "legend board log";
+    grid-template-rows: auto auto 1fr;
+  }
+}
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+.panel h2 { margin: 0 0 10px; font-size: 14px; font-weight: 600; }
+.a-balance { grid-area: balance; }
+.a-board { grid-area: board; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.a-coach { grid-area: coach; }
+.a-cell { grid-area: cell; display: flex; flex-direction: column; gap: 14px; }
+.a-log { grid-area: log; }
+.a-legend { grid-area: legend; }
+
+/* ---------- balance ---------- */
+.bar-row + .bar-row { margin-top: 14px; }
+.bar-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; }
+.bar-head .mname { font-family: var(--font-display); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; font-size: 12px; }
+.bar-head .mname.bleed { color: var(--bleed); }
+.bar-head .mname.thromb { color: var(--thromb); }
+.bar-head .n { font-variant-numeric: tabular-nums; color: var(--fg); font-weight: 600; }
+.bar {
+  position: relative; height: 18px; margin-top: 6px; border-radius: 9px; overflow: hidden;
+  background: #120A0D; border: 2px solid #0A0507;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,.65), 0 1px 0 rgba(255,255,255,.06);
+}
+.bar::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: 7px;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), rgba(0,0,0,.45) calc(10% - 1px) 10%);
+}
+.bar i {
+  display: block; height: 100%; width: 0; border-radius: 7px 4px 4px 7px;
+  transition: width .35s cubic-bezier(.3,.8,.4,1);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.35), inset 0 -3px 5px rgba(0,0,0,.3);
+}
+.bar.hit { animation: meterHit .45s ease; }
+@keyframes meterHit {
+  0% { box-shadow: inset 0 2px 4px rgba(0,0,0,.65), 0 0 0 0 rgba(255,255,255,.5); }
+  30% { box-shadow: inset 0 2px 4px rgba(0,0,0,.65), 0 0 0 4px rgba(255,180,120,.35); }
+  100% { box-shadow: inset 0 2px 4px rgba(0,0,0,.65), 0 0 0 0 rgba(255,255,255,0); }
+}
+.bar.b i { background: linear-gradient(180deg, #FF9A4A, var(--bleed-bar) 60%, #C94C06); }
+.bar.t i { background: linear-gradient(180deg, #A9B6FF, var(--thromb-bar) 60%, #5566D8); }
+.bal-note { margin-top: 10px; font-size: 12px; color: var(--fg-2); }
+.mission { font-size: 13px; line-height: 1.55; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+
+/* ---------- board ---------- */
+.board {
+  position: relative; background: #120A0D; border: 1px solid var(--line); border-radius: 12px;
+  padding: 30px 8px 8px; overflow: hidden; isolation: isolate;
+}
+.board::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3;
+  background: radial-gradient(125% 95% at 50% 45%, transparent 52%, rgba(6, 2, 4, 0.72) 100%);
+}
+.board-cap { position: absolute; left: 12px; top: 7px; font-size: 12px; color: var(--fg-2); z-index: 2; }
+.board-cap2 { position: absolute; right: 12px; top: 7px; font-size: 12px; color: var(--fg-2); z-index: 2; }
+canvas.flowfx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+#svg { display: block; width: 100%; height: auto; position: relative; z-index: 1; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+
+/* hex interaction layer sits lightly over the painted scene */
+.cell polygon { fill: transparent; stroke: rgba(255, 240, 230, 0.07); stroke-width: 1; }
+.cell.movable { cursor: pointer; }
+.cell.movable polygon { fill: rgba(242, 184, 75, 0.10); stroke: var(--gold); stroke-width: 1.4; stroke-dasharray: 3 2.5; }
+.cell.movable:hover polygon { fill: rgba(242, 184, 75, 0.22); }
+.cell.target polygon { fill: rgba(242, 184, 75, 0.3); }
+.cell:focus { outline: none; }
+.cell:focus-visible polygon { stroke: var(--gold); stroke-width: 2.6; stroke-dasharray: none; }
+.cell text { fill: #FFF3E8; font-size: 9.5px; font-weight: 600; text-anchor: middle; pointer-events: none; font-family: var(--font-body); paint-order: stroke; stroke: rgba(0,0,0,.55); stroke-width: 2.4; }
+.prof line { stroke: var(--fg-3); stroke-width: 1.3; }
+.prof path.head { fill: var(--fg-3); }
+.prof text { fill: var(--fg-3); font-size: 9px; font-family: var(--font-body); }
+.prof .curve { fill: none; stroke: var(--line-2); stroke-width: 1; stroke-dasharray: 2 2; }
+
+/* signal fields */
+.field { fill: none; stroke-width: 1.5; stroke-dasharray: 5 4; pointer-events: none; }
+.field.adp { stroke: var(--gold); fill: rgba(242, 184, 75, 0.05); }
+.field.txa { stroke: #FF9F6B; fill: rgba(255, 159, 107, 0.04); }
+
+/* ---------- tokens ---------- */
+.tok { pointer-events: none; }
+.tok.walking .bob { animation: bob .19s linear infinite; }
+@keyframes bob { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-2.6px) scaleY(1.05); } }
+.tok .tether, .tok .anchor, .tok .link, .tok .ps-ring { display: none; }
+.tok.s-tethered .tether, .tok.s-adhered .anchor, .tok.s-activated .anchor, .tok.s-procoagulant .anchor { display: inline; }
+.tok.stable .link { display: inline; }
+.tok.s-procoagulant .ps-ring { display: inline; }
+.tok .tether { stroke: var(--teal); stroke-width: 2; stroke-dasharray: 2 1.5; }
+.tok .anchor { fill: var(--teal); }
+.tok .link line { stroke: #FFF3C9; stroke-width: 1.6; stroke-linecap: round; }
+.tok .ps-ring { fill: none; stroke: #7FE3C8; stroke-width: 2.4; opacity: .85; filter: url(#psGlow); }
+.tok .shadow { fill: rgba(0, 0, 0, .45); }
+.tok.s-procoagulant .glow { fill: rgba(127, 227, 200, .2); }
+.tok .glow { fill: rgba(242, 162, 78, .22); }
+.plt-body { stroke: rgba(255, 245, 225, .5); stroke-width: 1; }
+.plt-body.loose { stroke-dasharray: 2.5 2; }
+
+/* ---------- action bar ---------- */
+.ap-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ap { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--fg-2); }
+.ap { font-family: var(--font-display); font-weight: 600; }
+.ap .pip {
+  display: inline-block; margin-right: 5px; vertical-align: -3px; width: 15px; height: 15px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #FFE3A8, var(--gold) 70%); border: 2px solid #120A0C;
+  box-shadow: 0 0 8px rgba(242,184,75,.45);
+}
+.ap .pip.off { background: #1A1013; border-color: #0E0709; box-shadow: inset 0 1px 2px rgba(0,0,0,.6); }
+.ap-hint { font-size: 12px; color: var(--fg-2); }
+.actions { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 560px) { .actions { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1040px) { .actions { grid-template-columns: repeat(auto-fit, minmax(126px, 1fr)); } }
+.act {
+  position: relative; min-height: 96px; padding: 24px 8px 8px;
+  background: linear-gradient(180deg, #33201F, #231416);
+  border: 2px solid #120A0C; border-radius: 14px;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.1), inset 0 -4px 0 rgba(0,0,0,.45), 0 3px 0 #0C0607, 0 5px 10px rgba(0,0,0,.4);
+  text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; min-width: 0;
+  transition: transform .08s ease, box-shadow .08s ease;
+}
+.act .ic { width: 26px; height: 26px; fill: none; stroke: var(--gold); stroke-width: 2; stroke-linecap: round; flex: none; }
+.act .t { font-family: var(--font-display); font-weight: 600; font-size: 13px; line-height: 1.2; }
+.act .s { font-size: 10.5px; color: var(--fg-2); line-height: 1.25; }
+.act .key {
+  position: absolute; top: 5px; left: 5px; min-width: 19px; height: 19px; padding: 0 4px;
+  display: grid; place-items: center; border-radius: 5px;
+  background: #F3E7D5; color: #241012; border-bottom: 2px solid #9A8571;
+  font-family: var(--font-display); font-weight: 700; font-size: 11px; line-height: 1;
+}
+.act .key.dark { background: #2B1114; color: #FFE3B0; border-bottom-color: #120708; }
+.act .cost {
+  position: absolute; top: 6px; right: 6px; padding: 1px 7px; border-radius: 999px;
+  background: rgba(242,184,75,.16); border: 1px solid rgba(242,184,75,.5);
+  color: var(--gold); font-size: 10.5px; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.act.ready { border-color: var(--gold); box-shadow: inset 0 2px 0 rgba(255,255,255,.14), inset 0 -4px 0 rgba(0,0,0,.45), 0 3px 0 #7A5411, 0 0 16px rgba(242,184,75,.3); }
+.act:not(:disabled):hover { filter: brightness(1.1); }
+.act:not(:disabled):active { transform: translateY(3px); box-shadow: inset 0 2px 0 rgba(255,255,255,.08), inset 0 -2px 0 rgba(0,0,0,.4); }
+.act:disabled { background: linear-gradient(180deg, #241619, #1B1012); color: var(--fg-3); box-shadow: inset 0 -3px 0 rgba(0,0,0,.4); }
+.act:disabled .ic { stroke: var(--fg-3); opacity: .6; }
+.act:disabled .cost { color: var(--fg-3); border-color: var(--line); background: none; }
+.act:disabled .key { background: #3A2328; color: var(--fg-3); border-bottom-color: #241417; }
+.act.end {
+  background: linear-gradient(180deg, #FFD37A, var(--gold) 55%, #C98E1E); color: #1A0F12;
+  border-color: #6B4A10; box-shadow: inset 0 2px 0 rgba(255,255,255,.45), inset 0 -4px 0 rgba(0,0,0,.2), 0 3px 0 #5E410E, 0 5px 10px rgba(0,0,0,.4);
+}
+.act.end .ic { stroke: #3B2416; }
+.act.end .s { color: #4A2E12; }
+.act.end .cost { display: none; }
+.act.end:disabled { background: linear-gradient(180deg, #3A2328, #2A181C); color: var(--fg-3); }
+.act.end:disabled .ic { stroke: var(--fg-3); }
+
+/* ---------- side panels ---------- */
+.coach { display: flex; gap: 12px; align-items: flex-start; }
+.coach svg { flex: none; }
+.coach p { margin: 0; font-size: 13.5px; line-height: 1.55; }
+.coach .info { margin-top: 8px; font-size: 12.5px; color: var(--fg-2); }
+.who { display: flex; gap: 12px; align-items: center; }
+.who .nm { font-family: var(--font-display); font-weight: 600; font-size: 16px; }
+.who .sub { color: var(--fg-2); font-size: 12px; }
+.ladder { display: flex; flex-direction: column; gap: 6px; font-size: 13px; margin: 0; padding: 0; list-style: none; }
+.ladder li { padding: 6px 10px; border-radius: 8px; color: var(--fg-3); border: 1px solid transparent; }
+.ladder li.done { color: var(--fg-2); }
+.ladder li.now { background: var(--gold-soft); border-color: var(--gold); color: var(--fg); font-weight: 600; }
+.ladder li small { display: block; font-weight: 400; font-size: 11.5px; color: var(--fg-2); }
+.kv { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; font-size: 13px; align-items: center; }
+.kv span.l { color: var(--fg-2); }
+.kv b { font-variant-numeric: tabular-nums; }
+.kv .yes { color: var(--good); }
+.kv .no { color: var(--fg-3); }
+.warn { font-size: 12px; color: var(--bleed); }
+.log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: var(--fg-2); line-height: 1.45; max-height: 280px; overflow-y: auto; }
+.log li b { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.log li.bad { color: var(--bad); }
+.log li.good { color: var(--good); }
+.legend { display: grid; grid-template-columns: 1fr; gap: 7px; font-size: 12.5px; color: var(--fg-2); }
+.legend div { display: flex; align-items: center; gap: 8px; }
+.legend .sw { width: 18px; height: 14px; flex: none; border-radius: 3px; }
+.legend .dot { width: 15px; height: 11px; border-radius: 50%; flex: none; }
+
+/* ---------- overlays ---------- */
+.overlay {
+  position: fixed; inset: 0; z-index: 20; background: rgba(8, 4, 5, .9); overflow-y: auto;
+  padding-block: calc(24px + env(safe-area-inset-top, 0px)) calc(24px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.sheet { max-width: 780px; margin: 0 auto; background: var(--panel); border: 1px solid var(--line-2); border-radius: 14px; padding: 22px 22px 24px; }
+.sheet h1 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin: 0 0 4px; text-wrap: balance; }
+.sheet h2 { font-family: var(--font-display); font-weight: 600; font-size: 17px; margin: 22px 0 8px; color: var(--gold); }
+.sheet p, .sheet li { font-size: 14.5px; line-height: 1.7; max-width: 68ch; }
+.sheet ol, .sheet ul { padding-left: 1.3em; margin: 6px 0; }
+.eyebrow { font-size: 12px; letter-spacing: .06em; color: var(--fg-2); }
+.intro-hero { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.primary {
+  background: linear-gradient(180deg, #FFD37A, var(--gold) 55%, #C98E1E); color: #1A0F12;
+  border: 2px solid #6B4A10; border-radius: 12px; padding: 12px 22px; min-height: 48px;
+  font-family: var(--font-display); font-weight: 700; font-size: 16px;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.45), 0 4px 0 #5E410E, 0 7px 12px rgba(0,0,0,.45);
+}
+.primary:active { transform: translateY(3px); box-shadow: inset 0 2px 0 rgba(255,255,255,.3), 0 1px 0 #5E410E; }
+.row-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+.result { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.result .tag { padding: 3px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; border: 1px solid; }
+.tag.win { color: var(--good); border-color: var(--good); }
+.tag.lose { color: var(--bad); border-color: var(--bad); }
+.stats { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; }
+.stats td { padding: 7px 4px; border-bottom: 1px solid var(--line); }
+.stats td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stats tr:first-child td { border-top: 2px solid var(--line-2); }
+.stats tr:last-child td { border-bottom: 2px solid var(--line-2); }
+.map { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.map th { text-align: left; font-size: 12px; color: var(--fg-2); font-weight: 500; padding: 6px; border-top: 2px solid var(--line-2); border-bottom: 1px solid var(--line); }
+.map td { padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.55; }
+.map tr:last-child td { border-bottom: 2px solid var(--line-2); }
+.tbl-scroll { overflow-x: auto; }
+.q { border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-top: 12px; }
+.q .stem { font-weight: 600; margin: 0 0 10px; }
+.q .opts { display: flex; flex-direction: column; gap: 8px; }
+.q .opt { text-align: left; background: var(--raise); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; min-height: 44px; font-size: 14px; }
+.q .opt.right { border: 2px solid var(--good); }
+.q .opt.wrong { border: 2px solid var(--bad); }
+.q .opt.fade { opacity: .6; }
+.q .why { margin-top: 10px; font-size: 13.5px; color: var(--fg-2); line-height: 1.65; }
+.note-draft { margin-top: 22px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--fg-2); line-height: 1.6; }
+.mode-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+.mode-btn { background: var(--raise); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; min-height: 44px; font-size: 14px; }
+.mode-btn[aria-pressed="true"] { border: 2px solid var(--gold); background: var(--gold-soft); }
+.mode-note { font-size: 12.5px; color: var(--fg-2); }
+
+/* ---------- stage select ---------- */
+.hub { max-width: 1000px; margin: 0 auto; }
+.hub-hero { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
+.hub h1 { font-family: var(--font-display); font-weight: 700; font-size: 28px; margin: 0; }
+.hub .lede { color: var(--fg-2); max-width: 64ch; font-size: 14.5px; line-height: 1.7; }
+.stages { display: grid; gap: 12px; grid-template-columns: 1fr; margin-top: 18px; }
+@media (min-width: 720px) { .stages { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.stage-card {
+  display: block; width: 100%; text-align: left; border-radius: 14px; padding: 14px 16px; min-height: 92px;
+  background: linear-gradient(180deg, #33201F, #1E1214); border: 2px solid #120A0C;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.08), 0 4px 0 #0C0607, 0 7px 14px rgba(0,0,0,.4);
+  transition: transform .1s ease, box-shadow .1s ease;
+}
+.stage-card:hover { border-color: var(--gold); filter: brightness(1.08); }
+.stage-card:active { transform: translateY(3px); box-shadow: inset 0 2px 0 rgba(255,255,255,.06), 0 1px 0 #0C0607; }
+.stage-card .hd { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.stage-card .no { font-family: var(--font-display); font-weight: 700; font-size: 13px; color: var(--gold); letter-spacing: .06em; }
+.stage-card .nm { font-family: var(--font-display); font-weight: 600; font-size: 16px; margin: 2px 0 4px; }
+.stage-card .ds { font-size: 12.5px; color: var(--fg-2); line-height: 1.5; }
+.stage-card .done { font-size: 12px; color: var(--good); }
+.hub-prog { margin-top: 14px; font-size: 13px; color: var(--fg-2); }
+.hub-prog b { color: var(--gold); font-variant-numeric: tabular-nums; }
+.hub-note { margin-top: 20px; font-size: 12.5px; color: var(--fg-2); line-height: 1.6; border-top: 1px solid var(--line); padding-top: 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bar i { transition: none !important; }
+  .act, .stage-card, .primary { transition: none !important; }
+  .bar.hit { animation: none !important; }
+  .tok.walking .bob { animation: none !important; }
+  .vwf-strand, .fibrin-mesh line { animation: none !important; }
+}
+/* prototype-only: the WebGL board with the hex interaction layer on top */
+canvas.scene3d { display: block; margin: 0 auto; position: relative; z-index: 0; border-radius: 8px; }
+.board.is3d { background: #140A0E; }
+.board.is3d #svg { z-index: 2; height: auto; }
+.board.is3d .cell polygon { fill: transparent; stroke: rgba(255, 240, 230, 0.10); stroke-width: 1; }
+.board.is3d .cell.movable polygon { fill: rgba(242, 184, 75, 0.16); stroke: var(--gold); stroke-width: 1.6; stroke-dasharray: 4 3; }
+.board.is3d .cell.movable:hover polygon { fill: rgba(242, 184, 75, 0.3); }
+.board.is3d .cell text { font-size: 11px; }
+.proto-note {
+  margin-top: 10px; font-size: 12.5px; color: var(--fg-2); line-height: 1.6;
+  border: 1px dashed var(--line-2); border-radius: 10px; padding: 10px 12px;
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- ===== น้องเกล็ดน้อย: built from the clay-model reference ===== -->
+    <radialGradient id="kBody" cx="33%" cy="24%" r="86%">
+      <stop offset="0" stop-color="#FFD7A4"/>
+      <stop offset="30%" stop-color="#F8BC7E"/>
+      <stop offset="62%" stop-color="#F0A454"/>
+      <stop offset="100%" stop-color="#C9762A"/>
+    </radialGradient>
+    <radialGradient id="kLimb" cx="32%" cy="26%" r="90%">
+      <stop offset="0" stop-color="#FCC68D"/>
+      <stop offset="55%" stop-color="#F2A95F"/>
+      <stop offset="100%" stop-color="#C87529"/>
+    </radialGradient>
+    <radialGradient id="kPupil" cx="38%" cy="32%" r="76%">
+      <stop offset="0" stop-color="#3A2B25"/>
+      <stop offset="55%" stop-color="#1B1310"/>
+      <stop offset="100%" stop-color="#0B0706"/>
+    </radialGradient>
+    <linearGradient id="kSclera" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#EADBC4"/>
+      <stop offset="45%" stop-color="#F9F0E0"/>
+      <stop offset="100%" stop-color="#F3E4CE"/>
+    </linearGradient>
+    <radialGradient id="kMouth" cx="50%" cy="20%" r="90%">
+      <stop offset="0" stop-color="#5E1119"/>
+      <stop offset="100%" stop-color="#8E2130"/>
+    </radialGradient>
+    <!-- felt fibres on the body -->
+    <filter id="kFelt" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.25" numOctaves="3" seed="7" result="n"/>
+      <feColorMatrix in="n" type="matrix"
+        values="0 0 0 0 0.58  0 0 0 0 0.37  0 0 0 0 0.14  0 0 0 0.45 0" result="grain"/>
+      <feComposite in="grain" in2="SourceAlpha" operator="in" result="clip"/>
+      <feBlend in="SourceGraphic" in2="clip" mode="overlay"/>
+    </filter>
+    <!-- fuzzy silhouette drawn behind the body -->
+    <filter id="kFuzz" x="-25%" y="-25%" width="150%" height="150%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" seed="4" result="t"/>
+      <feDisplacementMap in="SourceGraphic" in2="t" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="1.1"/>
+    </filter>
+
+    <!-- ===== vessel scene ===== -->
+    <radialGradient id="lumenDeep" cx="50%" cy="46%" r="78%">
+      <stop offset="0" stop-color="#4A1A22"/>
+      <stop offset="55%" stop-color="#2A0E15"/>
+      <stop offset="100%" stop-color="#140709"/>
+    </radialGradient>
+    <linearGradient id="wallTop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#52242B"/>
+      <stop offset="55%" stop-color="#6B3038"/>
+      <stop offset="100%" stop-color="#8A4049"/>
+    </linearGradient>
+    <linearGradient id="wallBottom" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#52242B"/>
+      <stop offset="55%" stop-color="#6B3038"/>
+      <stop offset="100%" stop-color="#8A4049"/>
+    </linearGradient>
+    <linearGradient id="endoShine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFD9CE" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#FFD9CE" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="woundFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#C2501A"/>
+      <stop offset="100%" stop-color="#6E2409"/>
+    </linearGradient>
+    <linearGradient id="collagenFib" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#D9B98A"/>
+      <stop offset="50%" stop-color="#F0D7AC"/>
+      <stop offset="100%" stop-color="#C19C68"/>
+    </linearGradient>
+    <linearGradient id="tfCell" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6E5A9E"/>
+      <stop offset="100%" stop-color="#3C2F5E"/>
+    </linearGradient>
+    <radialGradient id="rbcG" cx="36%" cy="30%" r="78%">
+      <stop offset="0" stop-color="#D6555C"/>
+      <stop offset="45%" stop-color="#A33039"/>
+      <stop offset="100%" stop-color="#5E161D"/>
+    </radialGradient>
+    <radialGradient id="rbcDip" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#4E1118" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#4E1118" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="pltG" cx="35%" cy="28%" r="80%">
+      <stop offset="0" stop-color="#FBF0D2"/>
+      <stop offset="60%" stop-color="#EBD8A8"/>
+      <stop offset="100%" stop-color="#BFA571"/>
+    </radialGradient>
+    <linearGradient id="fibrinG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#CFE6FF"/>
+      <stop offset="100%" stop-color="#7FA8CC"/>
+    </linearGradient>
+
+    <filter id="wallTex" x="-8%" y="-15%" width="116%" height="130%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.028 0.06" numOctaves="3" seed="3" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="7" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11" result="n2"/>
+      <feColorMatrix in="n2" type="matrix"
+        values="0 0 0 0 0.42  0 0 0 0 0.17  0 0 0 0 0.21  0 0 0 0.4 0" result="spots"/>
+      <feComposite in="spots" in2="d" operator="in" result="spotsIn"/>
+      <feBlend in="d" in2="spotsIn" mode="multiply"/>
+    </filter>
+    <filter id="psGlow" x="-70%" y="-70%" width="240%" height="240%">
+      <feGaussianBlur stdDeviation="3.2"/>
+    </filter>
+    <filter id="bokeh" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.4"/>
+    </filter>
+    <filter id="softShadow" x="-45%" y="-45%" width="190%" height="190%">
+      <feGaussianBlur stdDeviation="2.2"/>
+    </filter>
+
+
+    <!-- ===== action icons: 24x24, stroke uses currentColor ===== -->
+    <symbol id="ic-hook" viewBox="0 0 24 24"><path d="M12 3v7a4 4 0 0 1-8 0" /><circle cx="12" cy="18" r="3"/></symbol>
+    <symbol id="ic-fiber" viewBox="0 0 24 24"><path d="M3 7q4 3 8 0t8 0M3 12q4 3 8 0t8 0M3 17q4 3 8 0t8 0"/></symbol>
+    <symbol id="ic-bolt" viewBox="0 0 24 24"><path d="M13 2 5 13h6l-2 9 10-12h-6l2-8z" stroke-linejoin="round"/></symbol>
+    <symbol id="ic-granule" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="9.5" cy="10" r="1.6" fill="currentColor" stroke="none"/><circle cx="14" cy="12.5" r="1.6" fill="currentColor" stroke="none"/><circle cx="11" cy="15" r="1.3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="ic-txa" viewBox="0 0 24 24"><path d="M12 3c3 4 6 5 6 9a6 6 0 0 1-12 0c0-4 3-5 6-9z" stroke-linejoin="round"/><path d="M12 19a3 3 0 0 1-3-3c0-2 3-3 3-5"/></symbol>
+    <symbol id="ic-alpha" viewBox="0 0 24 24"><circle cx="6" cy="12" r="3.4"/><circle cx="18" cy="12" r="3.4"/><path d="M9.4 12h5.2"/></symbol>
+    <symbol id="ic-vessel" viewBox="0 0 24 24"><path d="M4 4c3 3 3 13 0 16M20 4c-3 3-3 13 0 16"/><path d="M9 12h6M12 9l3 3-3 3"/></symbol>
+    <symbol id="ic-pill" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="4"/><path d="M12 8v8"/></symbol>
+    <symbol id="ic-clamp" viewBox="0 0 24 24"><path d="M8 4H5v16h3M16 4h3v16h-3"/><path d="M10 12h4"/></symbol>
+    <symbol id="ic-bridge" viewBox="0 0 24 24"><circle cx="5" cy="16" r="2.6"/><circle cx="19" cy="16" r="2.6"/><path d="M5 13.4C6.5 8 17.5 8 19 13.4"/></symbol>
+    <symbol id="ic-bag" viewBox="0 0 24 24"><path d="M8 3h8v3a8 8 0 0 1-8 0z" stroke-linejoin="round"/><path d="M8 6v11a4 4 0 0 0 8 0V6"/><path d="M12 21v-3"/></symbol>
+    <symbol id="ic-spark" viewBox="0 0 24 24"><path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3.5 3.5M15.5 15.5 19 19M19 5l-3.5 3.5M8.5 15.5 5 19"/><circle cx="12" cy="12" r="2.4"/></symbol>
+    <symbol id="ic-join" viewBox="0 0 24 24"><circle cx="17" cy="12" r="4"/><path d="M3 12h8M8 8.5 11.5 12 8 15.5" stroke-linejoin="round"/></symbol>
+    <symbol id="ic-wave" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2" fill="currentColor" stroke="none"/><path d="M10 7a7 7 0 0 1 0 10M14.5 4.5a11 11 0 0 1 0 15"/></symbol>
+    <symbol id="ic-flip" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 10h8M12 7l3 3-3 3" stroke-linejoin="round"/><path d="M16 15H8M12 18l-3-3 3-3" stroke-linejoin="round"/></symbol>
+    <symbol id="ic-syringe" viewBox="0 0 24 24"><path d="m14 3 7 7M19 5l-9 9-4 1 1-4 9-9z" stroke-linejoin="round"/><path d="m5 19 3-3M3 21l2-2"/></symbol>
+    <symbol id="ic-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></symbol>
+    <symbol id="ic-gear2" viewBox="0 0 24 24"><circle cx="10" cy="12" r="3"/><path d="M10 3v3M10 18v3M3 12h3M14 12h3M5 6l2 2M13 16l2 2M15 6l-2 2M7 16l-2 2"/><path d="M19 8v6M16 11h6"/></symbol>
+    <symbol id="ic-knot" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16M8 4v16M16 4v16"/></symbol>
+    <symbol id="ic-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6l-7-3z" stroke-linejoin="round"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol>
+    <symbol id="ic-patch" viewBox="0 0 24 24"><rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-25 12 12)"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="9" cy="13.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="10.4" r="1.1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="ic-scissor" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="M7.6 16 18 4M16.4 16 6 4"/></symbol>
+    <symbol id="ic-end" viewBox="0 0 24 24"><path d="M6 4h12M6 20h12M8 4c0 5 8 5 8 0M8 20c0-5 8-5 8 0" stroke-linejoin="round"/><path d="M12 9v6"/></symbol>
+    <symbol id="ic-step" viewBox="0 0 24 24"><path d="M4 12h12M12 7l5 5-5 5" stroke-linejoin="round"/><path d="M20 5v14"/></symbol>
+
+    <!-- ===== sprites ===== -->
+    <symbol id="kled" viewBox="0 0 100 112">
+      <!-- pseudopods: switched on with --kled-pods: inline -->
+      <g style="display:var(--kled-pods,none)" fill="url(#kLimb)">
+        <ellipse cx="14" cy="50" rx="8.5" ry="5.5" transform="rotate(-24 14 50)"/>
+        <ellipse cx="20" cy="31" rx="7.5" ry="5" transform="rotate(-48 20 31)"/>
+        <ellipse cx="50" cy="19" rx="6" ry="8"/>
+        <ellipse cx="80" cy="31" rx="7.5" ry="5" transform="rotate(48 80 31)"/>
+        <ellipse cx="86" cy="50" rx="8.5" ry="5.5" transform="rotate(24 86 50)"/>
+        <ellipse cx="88" cy="74" rx="8" ry="5.5" transform="rotate(-14 88 74)"/>
+        <ellipse cx="70" cy="96" rx="7" ry="5.5" transform="rotate(38 70 96)"/>
+        <ellipse cx="30" cy="96" rx="7" ry="5.5" transform="rotate(-38 30 96)"/>
+        <ellipse cx="12" cy="74" rx="8" ry="5.5" transform="rotate(14 12 74)"/>
+      </g>
+      <!-- fuzzy halo of the silhouette -->
+      <g filter="url(#kFuzz)" opacity="0.9">
+        <circle cx="23" cy="24" r="13.8" fill="#E89B44"/>
+        <circle cx="77" cy="24" r="13.8" fill="#E89B44"/>
+        <path d="M50 24 C70 24 84 42 85 64 C86 88 71 102 50 102 C29 102 14 88 15 64 C16 42 30 24 50 24 Z" fill="#E89B44"/>
+      </g>
+      <circle cx="23" cy="24" r="13.5" fill="url(#kLimb)"/>
+      <circle cx="77" cy="24" r="13.5" fill="url(#kLimb)"/>
+      <ellipse cx="23" cy="30" rx="10" ry="6" fill="#B8681F" opacity="0.28"/>
+      <ellipse cx="77" cy="30" rx="10" ry="6" fill="#B8681F" opacity="0.28"/>
+      <ellipse cx="36" cy="103.5" rx="9.5" ry="7.5" fill="url(#kLimb)"/>
+      <ellipse cx="64" cy="103.5" rx="9.5" ry="7.5" fill="url(#kLimb)"/>
+      <ellipse cx="17" cy="73" rx="7.5" ry="12" transform="rotate(14 17 73)" fill="url(#kLimb)"/>
+      <ellipse cx="83" cy="73" rx="7.5" ry="12" transform="rotate(-14 83 73)" fill="url(#kLimb)"/>
+      <path d="M50 25 C69 25 83 42 84 64 C85 87 71 101 50 101 C29 101 15 87 16 64 C17 42 31 25 50 25 Z"
+            fill="url(#kBody)" filter="url(#kFelt)"/>
+      <path d="M50 101 C34 101 21 92 17.5 79 C24 93 36 99 50 99 C64 99 76 93 82.5 79 C79 92 66 101 50 101 Z"
+            fill="#A85E17" opacity="0.33"/>
+      <path d="M26 42 C30 31 39 26 50 26" fill="none" stroke="#FFE3BC" stroke-width="2.6" stroke-linecap="round" opacity="0.5"/>
+      <ellipse cx="36" cy="41" rx="16" ry="10.5" fill="#FFFFFF" opacity="0.14"/>
+      <ellipse cx="37" cy="51" rx="11.5" ry="13" fill="url(#kSclera)"/>
+      <ellipse cx="63" cy="51" rx="11.5" ry="13" fill="url(#kSclera)"/>
+      <path d="M25.5 47 A11.5 13 0 0 1 48.5 47 L48.5 44 A11.5 13 0 0 0 25.5 44 Z" fill="#C9AE86" opacity="0.5"/>
+      <path d="M51.5 47 A11.5 13 0 0 1 74.5 47 L74.5 44 A11.5 13 0 0 0 51.5 44 Z" fill="#C9AE86" opacity="0.5"/>
+      <ellipse cx="38.6" cy="52" rx="9.2" ry="10.6" fill="url(#kPupil)"/>
+      <ellipse cx="61.4" cy="52" rx="9.2" ry="10.6" fill="url(#kPupil)"/>
+      <circle cx="35.2" cy="47" r="3.3" fill="#FFFFFF"/>
+      <circle cx="58" cy="47" r="3.3" fill="#FFFFFF"/>
+      <circle cx="42.2" cy="57.6" r="1.6" fill="#FFFFFF" opacity="0.7"/>
+      <circle cx="65" cy="57.6" r="1.6" fill="#FFFFFF" opacity="0.7"/>
+      <path d="M44 63 Q50 61.3 56 63 Q50 72.2 44 63 Z" fill="url(#kMouth)"/>
+      <ellipse cx="50" cy="68.4" rx="3.5" ry="2.3" fill="#E3606A"/>
+      <path d="M44.4 63.2 Q50 62 55.6 63.2" fill="none" stroke="#FFFFFF" stroke-width="0.9" opacity="0.35"/>
+    </symbol>
+
+    <symbol id="rbcSprite" viewBox="0 0 40 30">
+      <ellipse cx="20" cy="15" rx="19" ry="14" fill="url(#rbcG)"/>
+      <ellipse cx="20" cy="15.5" rx="9.5" ry="7" fill="url(#rbcDip)"/>
+      <ellipse cx="13" cy="8.5" rx="6" ry="3.6" fill="#FFFFFF" opacity="0.22" transform="rotate(-18 13 8.5)"/>
+    </symbol>
+
+    <symbol id="pltSprite" viewBox="0 0 34 22">
+      <ellipse cx="17" cy="11" rx="16" ry="10" fill="url(#pltG)"/>
+      <circle cx="12" cy="10" r="2.1" fill="#C9A24A" opacity="0.75"/>
+      <circle cx="19" cy="13" r="1.7" fill="#C9A24A" opacity="0.6"/>
+      <circle cx="22" cy="8.5" r="1.5" fill="#B98F3C" opacity="0.6"/>
+      <ellipse cx="12" cy="6.5" rx="6" ry="2.6" fill="#FFFFFF" opacity="0.3" transform="rotate(-14 12 6.5)"/>
+    </symbol>
+  </defs>
+</svg>
+<div id="app"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.1/three.min.js"></script>
+<script>
+window.STAGES = {};
+window.THROMBO_NO_FLOW = true;
+/* Shared helpers for the platelet-plug stages: who counts as anchored, which wound tiles
+   are sealed, and where a recruited platelet lands. */
+window.PlugKit = function (cfg) {
+  var NEAR = cfg.near, SURFACE = cfg.surface, LEAK = cfg.leak;
+
+  function anchoredEnt(e) {
+    return e.kind === 'player'
+      ? (e.state === 'adhered' || e.state === 'activated' || e.state === 'procoagulant')
+      : (e.kind === 'plt' && e.state === 'plug');
+  }
+  function members(api) {
+    return api.G.ents.filter(function (e) { return !e.gone && anchoredEnt(e); });
+  }
+  function needsBridge(e) { return cfg.bridge !== false && !e.stable; }
+  function sealed(api, c) {
+    var e = api.at(c, NEAR);
+    return !!(e && anchoredEnt(e) && !needsBridge(e));
+  }
+  function openLeaks(api) {
+    return LEAK.filter(function (c) { return !sealed(api, c); }).length;
+  }
+  function stabilize(api) {
+    var p = api.P();
+    members(api).forEach(function (e) {
+      if (e.kind === 'plt' || p.state === 'activated' || p.state === 'procoagulant') e.stable = true;
+    });
+  }
+  function findTarget(api, e) {
+    var free = [];
+    SURFACE.forEach(function (c) { if (!api.at(c, NEAR)) free.push([c, NEAR, LEAK.indexOf(c) >= 0 ? 0 : 1]); });
+    if (free.length) {
+      free.sort(function (a, b) {
+        return a[2] - b[2] || api.dist(e, { c: a[0], r: a[1] }) - api.dist(e, { c: b[0], r: b[1] });
+      });
+      return free[0];
+    }
+    if (cfg.allowStack === false) return null;
+    var seen = {}, cand = [];
+    members(api).forEach(function (m) {
+      api.neighbors(m.c, m.r).forEach(function (n) {
+        var k = n[0] + ',' + n[1];
+        if (seen[k]) return;
+        seen[k] = 1;
+        if (api.kind(n[0], n[1]) === 'lumen' && n[1] < NEAR && !api.at(n[0], n[1])) cand.push(n);
+      });
+    });
+    if (!cand.length) return null;
+    cand.sort(function (a, b) {
+      return b[1] - a[1] || api.dist(e, { c: a[0], r: a[1] }) - api.dist(e, { c: b[0], r: b[1] });
+    });
+    return cand[0];
+  }
+  function capture(api, e) {
+    if (e.kind !== 'plt' || e.state !== 'flow') return false;
+    var G = api.G;
+    if (!G.fields.some(function (f) { return api.dist(e, f) <= f.radius; })) return false;
+    var t = findTarget(api, e);
+    if (!t) return false;
+    e.c = t[0]; e.r = t[1]; e.state = 'plug'; e.stable = false; e.age = 0; e.jump = false;
+    G.stats.recruited = (G.stats.recruited || 0) + 1;
+    if (t[1] < NEAR) {
+      G.thromb += 1;
+      G.stats.stacked = (G.stats.stacked || 0) + 1;
+      G.data.stackedNow = (G.data.stackedNow || 0) + 1;
+    } else {
+      G.data.surfaceNow = (G.data.surfaceNow || 0) + 1;
+    }
+    return true;
+  }
+  return {
+    near: NEAR, surface: SURFACE, leak: LEAK,
+    anchoredEnt: anchoredEnt, members: members, sealed: sealed, openLeaks: openLeaks,
+    stabilize: stabilize, findTarget: findTarget, capture: capture,
+    aboveSurface: function (p) { return p.r === NEAR && SURFACE.indexOf(p.c) >= 0; },
+    freeSurface: function (api) { return SURFACE.filter(function (c) { return !api.at(c, NEAR); }).length; }
+  };
+};
+/* Thrombocyte engine — shared board, turn loop, scene painting and UI for every stage.
+   A stage module registers itself in window.STAGES and supplies its own rules, text and quiz.
+   Medical content in the stage modules is a draft for faculty review. */
+window.Thrombo = (function () {
+  'use strict';
+
+  var NS = 'http://www.w3.org/2000/svg';
+  var S = 22, HH = Math.sqrt(3) * S, OX = 36, OY = 4;
+  var STEP_MS = 185, DRIFT_MS = 230;
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function el(name, attrs, parent) {
+    var n = document.createElementNS(NS, name);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  function h(tag, attrs, parent) {
+    var n = document.createElement(tag);
+    for (var k in attrs) { if (k === 'text') n.textContent = attrs[k]; else if (k === 'html') n.innerHTML = attrs[k]; else n.setAttribute(k, attrs[k]); }
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  function mulberry32(a) {
+    return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  /* ---------------- hex geometry (flat-top, odd columns pushed down) ---------------- */
+  function cx(c) { return OX + S + c * 1.5 * S; }
+  function cy(c, r) { return OY + HH / 2 + r * HH + (c & 1 ? HH / 2 : 0); }
+  function hexPts(x, y, s) {
+    var p = [];
+    for (var i = 0; i < 6; i++) { var a = Math.PI / 3 * i; p.push((x + s * Math.cos(a)).toFixed(2) + ',' + (y + s * Math.sin(a)).toFixed(2)); }
+    return p.join(' ');
+  }
+  function cube(c, r) { var x = c, z = r - (c - (c & 1)) / 2; return [x, -x - z, z]; }
+  function hexDist(a, b) {
+    var p = cube(a.c, a.r), q = cube(b.c, b.r);
+    return Math.max(Math.abs(p[0] - q[0]), Math.abs(p[1] - q[1]), Math.abs(p[2] - q[2]));
+  }
+
+  /* ---------------- ambient flow layer ---------------- */
+  function streakTexture() {
+    var c = document.createElement('canvas');
+    c.width = 64; c.height = 8;
+    var g = c.getContext('2d');
+    var grad = g.createLinearGradient(0, 0, 64, 0);
+    grad.addColorStop(0, 'rgba(255,255,255,0)');
+    grad.addColorStop(0.45, 'rgba(255,255,255,0.95)');
+    grad.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = grad;
+    g.beginPath();
+    if (g.roundRect) g.roundRect(0, 1.5, 64, 5, 2.5); else g.rect(0, 1.5, 64, 5);
+    g.fill();
+    return c;
+  }
+  function startFlow(host, opts) {
+    if (!host) return null;
+    var tint = opts.tint || 0xFFC8A6, speedAt = opts.speed || function () { return 1; }, base = opts.base || 0.055;
+    var canvas = document.createElement('canvas');
+    canvas.className = 'flowfx';
+    canvas.setAttribute('aria-hidden', 'true');
+    host.insertBefore(canvas, host.firstChild);
+    var dpr = Math.min(2, window.devicePixelRatio || 1), rgb = 'rgba(255,255,255,';
+    var w = 0, hgt = 0, parts = [], app = null, sprites = null, ctx = null, tex = null, raf = 0, last = 0;
+
+    function seed(y) { var s = speedAt(y); return { x: Math.random(), y: y, s: s, len: (0.55 + s * 0.42) * (0.7 + Math.random()), a: 0.16 + Math.random() * 0.32 }; }
+    function makeParts() {
+      var n = Math.max(30, Math.min(95, Math.round(w * hgt / 7500)));
+      parts = [];
+      for (var i = 0; i < n; i++) parts.push(seed(Math.random()));
+    }
+    function syncSprites() {
+      while (sprites.length > parts.length) sprites.pop().destroy();
+      while (sprites.length < parts.length) {
+        var sp = new window.PIXI.Sprite(tex);
+        sp.anchor.set(0.5); sp.tint = tint; sp.blendMode = window.PIXI.BLEND_MODES.ADD;
+        app.stage.addChild(sp); sprites.push(sp);
+      }
+    }
+    function resize() {
+      var r = host.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      w = r.width; hgt = r.height;
+      canvas.style.width = w + 'px'; canvas.style.height = hgt + 'px';
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(hgt * dpr);
+      if (app) app.renderer.resize(canvas.width, canvas.height);
+      if (!parts.length) makeParts();
+      if (sprites) syncSprites();
+      draw();
+    }
+    function step(dt) {
+      for (var i = 0; i < parts.length; i++) {
+        var p = parts[i];
+        p.x += base * p.s * dt;
+        if (p.x > 1.08) { var n = seed(Math.random()); n.x = -0.1 - Math.random() * 0.1; parts[i] = n; }
+      }
+    }
+    function draw() {
+      if (app) {
+        for (var i = 0; i < parts.length; i++) {
+          var p = parts[i], sp = sprites[i];
+          sp.x = p.x * canvas.width; sp.y = p.y * canvas.height;
+          sp.scale.set(p.len * dpr * 0.78, dpr * 0.78);
+          sp.alpha = p.a;
+        }
+        app.renderer.render(app.stage);
+        return;
+      }
+      if (!ctx) return;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.scale(dpr, dpr);
+      for (var j = 0; j < parts.length; j++) {
+        var q = parts[j], x = q.x * w, y = q.y * hgt, L = q.len * 26;
+        var g2 = ctx.createLinearGradient(x - L / 2, 0, x + L / 2, 0);
+        g2.addColorStop(0, rgb + '0)');
+        g2.addColorStop(0.45, rgb + q.a.toFixed(3) + ')');
+        g2.addColorStop(1, rgb + '0)');
+        ctx.strokeStyle = g2; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(x - L / 2, y); ctx.lineTo(x + L / 2, y); ctx.stroke();
+      }
+    }
+    function frame(t) {
+      raf = requestAnimationFrame(frame);
+      if (document.hidden) { last = t; return; }
+      var dt = last ? Math.min(0.06, (t - last) / 1000) : 0.016;
+      last = t; step(dt); draw();
+    }
+    if (window.PIXI) {
+      try {
+        app = new window.PIXI.Application({ view: canvas, backgroundAlpha: 0, antialias: true, autoStart: false, width: 300, height: 150 });
+        tex = window.PIXI.Texture.from(streakTexture());
+        sprites = [];
+      } catch (e) { app = null; sprites = null; }
+    }
+    if (!app) {
+      ctx = canvas.getContext('2d');
+      if (!ctx) { canvas.remove(); return null; }
+      rgb = 'rgba(' + ((tint >> 16) & 255) + ',' + ((tint >> 8) & 255) + ',' + (tint & 255) + ',';
+    }
+    resize();
+    if (window.ResizeObserver) new ResizeObserver(resize).observe(host); else window.addEventListener('resize', resize);
+    if (!reduced) raf = requestAnimationFrame(frame);
+    return { stop: function () { cancelAnimationFrame(raf); if (app) app.destroy(false); canvas.remove(); } };
+  }
+
+  /* ---------------- progress ---------------- */
+  var ICONS = {
+    tether: 'ic-hook', collagen: 'ic-fiber', adhere: 'ic-fiber', activate: 'ic-bolt',
+    adp: 'ic-granule', txa: 'ic-txa', alpha: 'ic-alpha', vaso: 'ic-vessel', tnx: 'ic-pill',
+    integrin: 'ic-clamp', bridge: 'ic-bridge', transfuse: 'ic-bag',
+    tf: 'ic-spark', join: 'ic-join', amp: 'ic-wave', ps: 'ic-flip', treat: 'ic-syringe',
+    tenase: 'ic-gear', pro: 'ic-gear2', fxiii: 'ic-knot', shut: 'ic-shield',
+    abx: 'ic-pill', seal: 'ic-patch', hep: 'ic-shield', tpa: 'ic-scissor', give: 'ic-bag'
+  };
+  function icon(id) { return ICONS[id] || 'ic-step'; }
+  function logo(cls) {
+    return '<div class="logo ' + (cls || '') + '"><span class="l1">THROMBO</span><span class="l2">CYTE</span></div>';
+  }
+
+  var PROGRESS_KEY = 'thrombocyte.cleared.v1';
+  function cleared() {
+    try { return JSON.parse(localStorage.getItem(PROGRESS_KEY) || '[]'); } catch (e) { return []; }
+  }
+  function markCleared(id) {
+    try {
+      var c = cleared();
+      if (c.indexOf(id) < 0) { c.push(id); localStorage.setItem(PROGRESS_KEY, JSON.stringify(c)); }
+    } catch (e) { /* private window: progress just is not kept */ }
+  }
+
+  /* ---------------- the running game ---------------- */
+  function Game(stage, mode) {
+    this.stage = stage;
+    this.mode = mode || (stage.modes && stage.modes[0] && stage.modes[0].id) || 'normal';
+    this.flow = null;
+    this.build();
+  }
+
+  Game.prototype.build = function () {
+    var st = this.stage, self = this;
+    var G = this.G = {
+      stage: st, mode: this.mode, turn: 1, ap: st.ap || 3, bleed: 0, thromb: 0,
+      ents: [], nextId: 1, fields: [], log: [], over: null, busy: false, held: 0,
+      rng: mulberry32(st.id * 7919 + Math.floor(Math.random() * 1e6)),
+      data: {}, stats: {}
+    };
+    this.api = {
+      G: G, stage: st,
+      kind: function (c, r) { return st.terrain(c, r, G); },
+      at: function (c, r) { return self.at(c, r); },
+      P: function () { return self.player(); },
+      neighbors: function (c, r) { return self.neighbors(c, r); },
+      dist: hexDist,
+      add: function (kind, c, r, extra) { return self.add(kind, c, r, extra); },
+      log: function (t, cls) { self.addLog(t, cls); },
+      finish: function (res) { self.finish(res); },
+      rnd: function () { return G.rng(); },
+      render: function () { self.render(); },
+      inBounds: function (c, r) { return c >= 0 && c < st.cols && r >= 0 && r < st.rows; },
+      cols: st.cols, rows: st.rows
+    };
+    st.setup(this.api);
+    this.renderShell();
+    this.buildBoard();
+    this.render();
+    this.flow = window.THROMBO_NO_FLOW ? null : startFlow(document.querySelector('.board'), {
+      tint: st.flowTint || 0xFFB184,
+      base: st.flowBase || 0.07,
+      speed: function (y) { return st.speed[Math.round(y * (st.rows - 1))] || 0.6; }
+    });
+  };
+
+  Game.prototype.at = function (c, r) {
+    for (var i = 0; i < this.G.ents.length; i++) { var e = this.G.ents[i]; if (!e.gone && e.c === c && e.r === r) return e; }
+    return null;
+  };
+  Game.prototype.player = function () {
+    for (var i = 0; i < this.G.ents.length; i++) if (this.G.ents[i].kind === 'player') return this.G.ents[i];
+    return null;
+  };
+  Game.prototype.add = function (kind, c, r, extra) {
+    extra = extra || {};
+    var e = { id: this.G.nextId++, kind: kind, c: c, r: r, state: extra.state || '', stable: !!extra.stable, age: 0 };
+    for (var k in extra) if (k !== 'state' && k !== 'stable') e[k] = extra[k];
+    this.G.ents.push(e);
+    return e;
+  };
+  Game.prototype.addLog = function (text, cls) { this.G.log.unshift({ turn: this.G.turn, text: text, cls: cls || '' }); };
+  Game.prototype.neighbors = function (c, r) {
+    var st = this.stage;
+    var d = (c & 1) ? [[0, -1], [0, 1], [-1, 0], [-1, 1], [1, 0], [1, 1]] : [[0, -1], [0, 1], [-1, -1], [-1, 0], [1, -1], [1, 0]];
+    var out = [];
+    for (var i = 0; i < d.length; i++) {
+      var a = c + d[i][0], b = r + d[i][1];
+      if (a >= 0 && a < st.cols && b >= 0 && b < st.rows) out.push([a, b]);
+    }
+    return out;
+  };
+
+  /* ---------- movement: tap a tile and walk there, one AP per tile ---------- */
+  Game.prototype.passable = function (c, r) {
+    return this.api.kind(c, r) === 'lumen' && !this.at(c, r);
+  };
+  Game.prototype.pathTo = function (c, r) {
+    var p = this.player();
+    if (!p || this.G.over || this.G.busy) return null;
+    if (this.stage.anchored && this.stage.anchored(this.G)) return null;
+    if (!this.passable(c, r)) return null;
+    var startKey = p.c + ',' + p.r, prev = {}, q = [[p.c, p.r]], cost = {};
+    prev[startKey] = null; cost[startKey] = 0;
+    while (q.length) {
+      var cur = q.shift(), ck = cur[0] + ',' + cur[1];
+      if (cost[ck] >= 40) continue;
+      var nb = this.neighbors(cur[0], cur[1]);
+      for (var i = 0; i < nb.length; i++) {
+        var k = nb[i][0] + ',' + nb[i][1];
+        if (k in prev || !this.passable(nb[i][0], nb[i][1])) continue;
+        prev[k] = cur; cost[k] = cost[ck] + 1;
+        if (nb[i][0] === c && nb[i][1] === r) {
+          var path = [], node = [c, r];
+          while (node) { path.unshift(node); node = prev[node[0] + ',' + node[1]]; }
+          return path.slice(1);
+        }
+        q.push(nb[i]);
+      }
+    }
+    return null;
+  };
+  Game.prototype.reachable = function () {
+    var p = this.player(), out = {};
+    if (!p || this.G.over || this.G.busy || this.G.ap < 1) return out;
+    if (this.stage.anchored && this.stage.anchored(this.G)) return out;
+    var q = [[p.c, p.r, 0]], seen = {};
+    seen[p.c + ',' + p.r] = 0;
+    while (q.length) {
+      var cur = q.shift();
+      if (cur[2] >= this.G.ap) continue;
+      var nb = this.neighbors(cur[0], cur[1]);
+      for (var i = 0; i < nb.length; i++) {
+        var k = nb[i][0] + ',' + nb[i][1];
+        if (k in seen || !this.passable(nb[i][0], nb[i][1])) continue;
+        seen[k] = cur[2] + 1; out[k] = cur[2] + 1;
+        q.push([nb[i][0], nb[i][1], cur[2] + 1]);
+      }
+    }
+    return out;
+  };
+  Game.prototype.walkTo = function (c, r, done) {
+    var path = this.pathTo(c, r), self = this;
+    if (!path || !path.length) return false;
+    path = path.slice(0, this.G.ap);          // walk as far as this turn's AP allows
+    if (!path.length) return false;
+    var p = this.player();
+    this.G.busy = true;
+    var tok = this.tokEls[p.id];
+    if (tok) tok.classList.add('walking');
+    var i = 0;
+    function stepOnce() {
+      if (i >= path.length) {
+        self.G.busy = false;
+        if (tok) tok.classList.remove('walking');
+        self.render();
+        if (done) done();
+        return;
+      }
+      var nx = path[i++];
+      self.face(p, nx[0] - p.c);
+      p.c = nx[0]; p.r = nx[1];
+      self.G.ap -= 1;
+      self.renderTokens();
+      self.renderPanels();
+      setTimeout(stepOnce, reduced ? 0 : STEP_MS);
+    }
+    stepOnce();
+    return true;
+  };
+  Game.prototype.face = function (e, dx) {
+    if (!dx) return;
+    e.face = dx > 0 ? 1 : -1;
+  };
+
+  /* ---------------- shell ---------------- */
+  Game.prototype.renderShell = function () {
+    var st = this.stage;
+    var root = document.getElementById('app');
+    root.innerHTML =
+      '<div class="wrap">' +
+      '<header class="top">' +
+      '<div class="brand"><b>THROMBOCYTE</b><span class="stage">ด่าน ' + st.id + ' · ' + esc(st.place) + '</span>' +
+      '<span class="chip">' + esc(st.shear) + '</span>' +
+      (st.phases ? '<span class="chip phase" id="phase"></span>' : '') +
+      '</div>' +
+      '<div class="top-r"><span class="turn-badge"><i>เทิร์น</i><b id="turn">1</b></span>' +
+      '<button class="btn-ghost" id="btnHelp" type="button">วิธีเล่น</button>' +
+      '<button class="btn-ghost" id="btnRestart" type="button">เริ่มด่านใหม่</button>' +
+      '<button class="btn-ghost" id="btnHub" type="button">เลือกด่าน</button></div>' +
+      '</header>' +
+      '<main class="layout">' +
+      '<section class="panel a-balance" aria-labelledby="balH"><h2 id="balH">สมดุล</h2>' +
+      '<div class="bar-row"><div class="bar-head"><span class="mname bleed">Bleeding</span><span class="n" id="bNum"></span></div>' +
+      '<div class="bar b" role="meter" aria-label="Bleeding" aria-valuemin="0" aria-valuemax="' + st.maxB + '" id="bMeter"><i id="bBar"></i></div></div>' +
+      '<div class="bar-row"><div class="bar-head"><span class="mname thromb">Thrombosis</span><span class="n" id="tNum"></span></div>' +
+      '<div class="bar t" role="meter" aria-label="Thrombosis" aria-valuemin="0" aria-valuemax="' + st.maxT + '" id="tMeter"><i id="tBar"></i></div></div>' +
+      '<div class="bal-note" id="balNote"></div>' +
+      '<div class="mission"><b>ภารกิจ</b> ' + esc(st.mission) + '</div></section>' +
+      '<section class="a-board" aria-label="กระดาน">' +
+      '<div class="board"><span class="board-cap">ความเร็วการไหล</span><span class="board-cap2">กระแสเลือด →</span>' +
+      '<svg id="svg" role="group" aria-label="' + esc(st.boardLabel || 'ภาพตัดตามยาวของหลอดเลือด') + '"></svg></div>' +
+      '<div class="ap-row"><div class="ap" aria-live="polite"><span>AP</span><span id="apPips"></span></div>' +
+      '<span class="ap-hint" id="apHint"></span></div>' +
+      '<div class="actions" id="actions"></div></section>' +
+      '<section class="panel a-coach" aria-labelledby="coachH"><h2 id="coachH">น้องเกล็ดน้อยบอกว่า</h2>' +
+      '<div class="coach"><svg width="40" height="45" aria-hidden="true"><use href="#kled"/></svg>' +
+      '<div><p id="coach" aria-live="polite"></p><div class="info" id="cellInfo">แตะช่องใดก็ได้บนกระดานเพื่อดูว่ามันคืออะไร</div></div></div></section>' +
+      '<div class="a-cell">' +
+      '<section class="panel"><div class="who"><svg width="52" height="58" aria-hidden="true"><use href="#kled"/></svg>' +
+      '<div><div class="nm">น้องเกล็ดน้อย</div><div class="sub" id="modeSub"></div></div></div></section>' +
+      '<section class="panel" aria-labelledby="ladH"><h2 id="ladH">สถานะเซลล์</h2><ol class="ladder" id="ladder"></ol>' +
+      '<div class="warn" id="ladWarn" style="margin-top:10px"></div></section>' +
+      '<div id="sidePanels"></div></div>' +
+      '<section class="panel a-log" aria-labelledby="logH"><h2 id="logH">บันทึก</h2><ul class="log" id="log"></ul></section>' +
+      '<section class="panel a-legend" aria-labelledby="legH"><h2 id="legH">สัญลักษณ์</h2><div class="legend" id="legend"></div></section>' +
+      '</main></div>';
+    this.svg = document.getElementById('svg');
+    this.bind();
+  };
+
+  Game.prototype.bind = function () {
+    var self = this;
+    this.svg.addEventListener('click', function (ev) {
+      var g = ev.target.closest && ev.target.closest('.cell');
+      if (!g) return;
+      var c = +g.getAttribute('data-c'), r = +g.getAttribute('data-r');
+      document.getElementById('cellInfo').textContent = self.cellInfo(c, r);
+      self.walkTo(c, r);
+    });
+    this.svg.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Enter' && ev.key !== ' ') return;
+      var g = ev.target.closest && ev.target.closest('.cell');
+      if (!g) return;
+      ev.preventDefault();
+      var c = +g.getAttribute('data-c'), r = +g.getAttribute('data-r');
+      self.walkTo(c, r, function () { var n = self.svg.querySelector('.cell.movable'); if (n) n.focus(); });
+    });
+    document.getElementById('actions').addEventListener('click', function (ev) {
+      var b = ev.target.closest('button');
+      if (!b || b.disabled) return;
+      if (b.id === 'btnEnd') self.endTurn(); else self.doAction(b.getAttribute('data-act'));
+    });
+    this.keyHandler = function (ev) {
+      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      var t = ev.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+      if (document.getElementById('intro') && !document.getElementById('intro').hidden) return;
+      var sum = document.getElementById('summary');
+      if (sum && !sum.hidden) return;
+      var k = ev.key.toLowerCase();
+      if (k === 'e' || k === 'enter') {
+        if (t && t.closest && t.closest('.cell')) return;
+        ev.preventDefault(); self.endTurn(); return;
+      }
+      if (self.hotkeys && self.hotkeys[k]) { ev.preventDefault(); self.doAction(self.hotkeys[k]); }
+    };
+    document.addEventListener('keydown', this.keyHandler);
+    document.getElementById('btnRestart').addEventListener('click', function () { Thrombo.play(self.stage.id, self.mode); });
+    document.getElementById('btnHub').addEventListener('click', function () { Thrombo.hub(); });
+    document.getElementById('btnHelp').addEventListener('click', function () { Thrombo.intro(self.stage, self.mode, true); });
+  };
+
+  /* ---------------- scene + board ---------------- */
+  Game.prototype.buildBoard = function () {
+    var st = this.stage, api = this.api;
+    var W = OX + S * 2 + (st.cols - 1) * 1.5 * S + 4;
+    var H = OY + HH / 2 + (st.rows - 1) * HH + HH + 6;
+    this.W = W; this.H = H;
+    this.svg.setAttribute('viewBox', '0 0 ' + W.toFixed(1) + ' ' + H.toFixed(1));
+    this.svg.innerHTML = '';
+
+    var prof = el('g', { class: 'prof', 'aria-hidden': 'true' }, this.svg);
+    for (var r = 1; r < st.rows - 1; r++) {
+      var y = cy(0, r), len = (st.speed[r] || 0) * 8;
+      if (!len) continue;
+      el('line', { x1: 3, y1: y, x2: 3 + len, y2: y }, prof);
+      el('path', { class: 'head', d: 'M' + (3 + len + 4) + ' ' + y + ' l-5 -3 v6 z' }, prof);
+      var tx = el('text', { x: 3, y: y - 4 }, prof); tx.textContent = st.speed[r];
+    }
+
+    this.gScene = el('g', {}, this.svg);
+    this.gCells = el('g', {}, this.svg);
+    this.gFx = el('g', {}, this.svg);
+    this.gToks = el('g', {}, this.svg);
+    this.gBadge = el('g', {}, this.svg);
+    this.cellEls = {}; this.tokEls = {};
+
+    for (var c = 0; c < st.cols; c++) {
+      for (var rr = 0; rr < st.rows; rr++) {
+        var g = el('g', { class: 'cell', 'data-c': c, 'data-r': rr, role: 'button', tabindex: '-1' }, this.gCells);
+        el('polygon', { points: hexPts(cx(c), cy(c, rr), S - 0.8) }, g);
+        this.cellEls[c + ',' + rr] = g;
+      }
+    }
+    this.paintScene();
+  };
+
+  /* the painted vessel: tissue bands, lumen depth, and whatever the stage adds */
+  Game.prototype.paintScene = function () {
+    var st = this.stage, api = this.api, g = this.gScene, W = this.W, H = this.H;
+    g.innerHTML = '';
+    el('rect', { x: 0, y: 0, width: W, height: H, fill: 'url(#lumenDeep)' }, g);
+
+    // blurred cells drifting deep in the stream
+    var bok = el('g', { filter: 'url(#bokeh)', opacity: '0.5' }, g);
+    for (var i = 0; i < 9; i++) {
+      var bx = (i * 137) % (W - 40) + 20, by = OY + HH + ((i * 61) % Math.max(1, (st.rows - 3) * HH));
+      el('ellipse', { cx: bx.toFixed(1), cy: by.toFixed(1), rx: 13, ry: 10, fill: '#7E2630', opacity: 0.55 }, bok);
+    }
+
+    var topY = cy(0, 0) + HH * 0.5, botY = cy(0, st.rows - 1) - HH * 0.5;
+    g.appendChild(this.tissueBand(topY, -1, 'url(#wallTop)'));
+    g.appendChild(this.tissueBand(botY, 1, 'url(#wallBottom)'));
+
+    // per-tile features on the wall rows
+    var feat = el('g', {}, g);
+    for (var c = 0; c < st.cols; c++) {
+      for (var r = 0; r < st.rows; r++) {
+        var k = api.kind(c, r);
+        if (k === 'lumen' || k === 'wall') continue;
+        this.paintTile(feat, k, c, r);
+      }
+    }
+    if (st.scene) st.scene(api, g, { cx: cx, cy: cy, el: el, S: S, HH: HH, W: W, H: H });
+  };
+
+  Game.prototype.tissueBand = function (edgeY, dir, fill) {
+    var st = this.stage, W = this.W, H = this.H;
+    var g = el('g', { filter: 'url(#wallTex)' });
+    var d = 'M-6 ' + (dir < 0 ? -8 : H + 8) + ' L-6 ' + edgeY.toFixed(1);
+    for (var x = 0; x <= W + 10; x += 12) {
+      var wob = Math.sin(x / (S * 1.5) * Math.PI) * (HH * 0.26) + Math.sin(x / 37) * 2.2;
+      d += ' L' + x + ' ' + (edgeY + wob * dir * -1).toFixed(1);
+    }
+    d += ' L' + (W + 10) + ' ' + (dir < 0 ? -8 : H + 8) + ' Z';
+    el('path', { d: d, fill: fill }, g);
+    // endothelial lining: flattened cells with nuclei along the inner edge
+    var lining = el('g', {}, g);
+    for (var i = 0; i < st.cols * 2; i++) {
+      var ex = 10 + i * (W / (st.cols * 2)), wob2 = Math.sin(ex / (S * 1.5) * Math.PI) * (HH * 0.26);
+      var ey = edgeY - wob2 * dir + dir * 6.5;
+      el('ellipse', { cx: ex.toFixed(1), cy: ey.toFixed(1), rx: 11, ry: 5.2, fill: 'url(#endoShine)' }, lining);
+      el('ellipse', { cx: ex.toFixed(1), cy: ey.toFixed(1), rx: 3.1, ry: 2.2, fill: '#D59FA6', opacity: '0.45' }, lining);
+    }
+    return g;
+  };
+
+  Game.prototype.paintTile = function (parent, kind, c, r) {
+    var st = this.stage, x = cx(c), y = cy(c, r), api = this.api;
+    if (st.paintTile && st.paintTile(api, parent, kind, c, r, { x: x, y: y, el: el, S: S })) return;
+    if (kind === 'collagen' || kind === 'vwf') {
+      var gg = el('g', {}, parent);
+      el('ellipse', { cx: x, cy: y - 2, rx: S * 0.88, ry: S * 0.62, fill: '#3A2416', opacity: '0.85' }, gg);
+      for (var i = 0; i < 5; i++) {
+        var yy = y - 12 + i * 5.5;
+        el('path', {
+          d: 'M' + (x - 17) + ' ' + yy + ' q 8 ' + (i % 2 ? -3 : 3) + ' 17 0 q 8 ' + (i % 2 ? 3 : -3) + ' 17 0',
+          fill: 'none', stroke: 'url(#collagenFib)', 'stroke-width': 2.1, 'stroke-linecap': 'round', opacity: 0.9
+        }, gg);
+      }
+      if (kind === 'vwf') {
+        for (var j = 0; j < 3; j++) {
+          var sx = x - 12 + j * 12;
+          el('path', {
+            class: 'vwf-strand', d: 'M' + sx + ' ' + (y - 14) + ' q 5 -8 1 -15 q -4 -7 2 -13',
+            fill: 'none', stroke: '#5ED6C2', 'stroke-width': 1.7, 'stroke-linecap': 'round', opacity: 0.85
+          }, gg);
+        }
+      }
+    } else if (kind === 'leak' || kind === 'wound') {
+      var gw = el('g', {}, parent);
+      el('ellipse', { cx: x, cy: y, rx: S * 0.95, ry: S * 0.8, fill: 'url(#woundFill)' }, gw);
+      el('ellipse', { cx: x, cy: y + 4, rx: S * 0.6, ry: S * 0.42, fill: '#4A1405', opacity: '0.75' }, gw);
+      for (var k = 0; k < 4; k++) {
+        el('path', {
+          d: 'M' + (x - 15 + k * 4) + ' ' + (y - 14) + ' q 6 8 2 18', fill: 'none',
+          stroke: '#E8C79A', 'stroke-width': 1.5, opacity: 0.5
+        }, gw);
+      }
+    } else if (kind === 'tf') {
+      var gt = el('g', {}, parent);
+      el('ellipse', { cx: x, cy: y, rx: S * 0.85, ry: S * 0.68, fill: 'url(#tfCell)' }, gt);
+      el('ellipse', { cx: x - 3, cy: y - 2, rx: 6, ry: 5, fill: '#1F1733', opacity: '0.8' }, gt);
+      for (var m = 0; m < 5; m++) {
+        var a = -Math.PI * 0.85 + m * 0.42;
+        el('line', {
+          x1: (x + Math.cos(a) * 13).toFixed(1), y1: (y + Math.sin(a) * 11).toFixed(1),
+          x2: (x + Math.cos(a) * 19).toFixed(1), y2: (y + Math.sin(a) * 17).toFixed(1),
+          stroke: '#B9A6E8', 'stroke-width': 1.6, 'stroke-linecap': 'round', opacity: 0.85
+        }, gt);
+      }
+    }
+  };
+
+  /* ---------------- tokens ---------------- */
+  Game.prototype.tokenFor = function (e) {
+    var g = this.tokEls[e.id];
+    if (g) return g;
+    g = el('g', { class: 'tok' }, this.gToks);
+    el('ellipse', { class: 'shadow', cx: 0, cy: 15, rx: 13, ry: 4 }, g);
+    if (e.kind === 'player') {
+      el('line', { class: 'tether', x1: 0, y1: 6, x2: 4, y2: HH * 0.6 }, g);
+      el('circle', { class: 'glow', r: 19, cx: 0, cy: 0 }, g);
+      el('circle', { class: 'ps-ring', r: 16, cx: 0, cy: 0 }, g);
+      var an = el('g', { class: 'anchor' }, g);
+      el('rect', { x: -12, y: 13, width: 24, height: 4, rx: 2 }, an);
+      var bob = el('g', { class: 'bob' }, g);
+      var flip = el('g', { class: 'flip' }, bob);
+      el('use', { href: '#kled', x: -16, y: -19, width: 32, height: 36 }, flip);
+      var lk = el('g', { class: 'link' }, g);
+      el('line', { x1: -20, y1: 0, x2: -15, y2: 0 }, lk);
+      el('line', { x1: 15, y1: 0, x2: 20, y2: 0 }, lk);
+    } else if (e.kind === 'plt') {
+      el('use', { href: '#pltSprite', x: -15, y: -10, width: 30, height: 20 }, g);
+      var lk2 = el('g', { class: 'link' }, g);
+      el('line', { x1: -18, y1: 0, x2: -13, y2: 0 }, lk2);
+      el('line', { x1: 13, y1: 0, x2: 18, y2: 0 }, lk2);
+    } else if (e.kind === 'rbc') {
+      el('use', { href: '#rbcSprite', x: -16, y: -12, width: 32, height: 24 }, g);
+    } else if (e.kind === 'clot') {
+      el('circle', { r: 11, fill: '#55202B', stroke: '#8A3A46', 'stroke-width': 1.4 }, g);
+      el('circle', { cx: -3, cy: -3, r: 4.5, fill: '#7B2F3B', opacity: 0.9 }, g);
+      el('circle', { cx: 4, cy: 3, r: 3.2, fill: '#3E1620', opacity: 0.9 }, g);
+    } else if (e.kind === 'fibrin') {
+      var f = el('g', {}, g);
+      for (var i = 0; i < 4; i++) {
+        el('line', { x1: -16, y1: -9 + i * 6, x2: 16, y2: -9 + i * 6, stroke: 'url(#fibrinG)', 'stroke-width': 2, 'stroke-linecap': 'round' }, f);
+      }
+    }
+    this.tokEls[e.id] = g;
+    g.style.transition = 'none';
+    g.style.transform = 'translate(' + cx(e.c) + 'px,' + cy(e.c, e.r) + 'px)';
+    g.getBoundingClientRect();
+    g.style.transition = '';
+    return g;
+  };
+
+  Game.prototype.renderTokens = function () {
+    var alive = {}, st = this.stage, self = this;
+    this.G.ents.forEach(function (e) {
+      if (e.gone) return;
+      alive[e.id] = 1;
+      var g = self.tokenFor(e);
+      if (e.jump) g.style.transition = 'none';
+      g.style.transform = 'translate(' + cx(e.c) + 'px,' + cy(e.c, e.r) + 'px)';
+      if (e.jump) { g.getBoundingClientRect(); g.style.transition = ''; e.jump = false; }
+      var cls = 'tok' + (g.classList.contains('walking') ? ' walking' : '');
+      if (e.kind === 'player') cls += ' s-' + (e.state || 'resting');
+      if (e.stable) cls += ' stable';
+      if (e.kind === 'plt') cls += e.state === 'plug' ? ' plug' : ' flowing';
+      g.setAttribute('class', cls);
+      if (e.kind === 'player') {
+        g.style.setProperty('--kled-pods', (e.state === 'activated' || e.state === 'procoagulant') ? 'inline' : 'none');
+        var flip = g.querySelector('.flip');
+        if (flip) flip.setAttribute('transform', e.face === -1 ? 'scale(-1,1)' : 'scale(1,1)');
+      }
+      if (e.kind === 'plt') {
+        var u = g.querySelector('use');
+        if (u) u.setAttribute('opacity', e.state === 'plug' ? '1' : '0.85');
+      }
+    });
+    Object.keys(this.tokEls).forEach(function (id) {
+      if (!alive[id]) {
+        var g = self.tokEls[id];
+        g.style.opacity = '0';
+        setTimeout(function () { g.remove(); }, 320);
+        delete self.tokEls[id];
+      }
+    });
+    var p = this.player();
+    if (p && this.tokEls[p.id]) this.gToks.appendChild(this.tokEls[p.id]);
+    this.gBadge.innerHTML = '';
+    if (st.badges) {
+      var list = st.badges(this.api) || [];
+      var bx = p ? cx(p.c) : 0, by = p ? cy(p.c, p.r) : 0;
+      list.forEach(function (b, i) {
+        var gg = el('g', { transform: 'translate(' + bx + ',' + (by - 24 - i * 13) + ')' }, self.gBadge);
+        var w = b.text.length > 3 ? 36 : 24;
+        el('rect', { x: -w / 2, y: -6, width: w, height: 12, rx: 3, fill: '#2A1A1E', stroke: b.color || '#F2B84B', 'stroke-width': 1.2 }, gg);
+        var t = el('text', { x: 0, y: 3, 'text-anchor': 'middle', 'font-size': 8.5, fill: b.color || '#F2B84B', 'font-family': 'inherit' }, gg);
+        t.textContent = b.text;
+      });
+    }
+  };
+
+  Game.prototype.cellInfo = function (c, r) {
+    var st = this.stage, k = this.api.kind(c, r), e = this.at(c, r), s = st.cellInfo ? st.cellInfo(this.api, k, c, r) : '';
+    if (!s) {
+      if (k === 'wall') s = 'endothelium ปกติ ผิวนี้ต้านการแข็งตัว ปล่อย NO และ PGI₂';
+      else s = 'ช่องหลอดเลือด (lumen) แถวนี้กระแสพาไป ' + (st.speed[r] || 0) + ' ช่องต่อเทิร์น';
+    }
+    if (e) {
+      if (e.kind === 'player') s = 'น้องเกล็ดน้อย · ' + (st.stateName ? st.stateName(e.state) : e.state) + ' · ' + s;
+      else if (e.kind === 'rbc') s = 'เม็ดเลือดแดง · ' + s;
+      else if (e.kind === 'plt') s = (e.state === 'plug' ? 'เกล็ดเลือดในก้อนอุด' + (e.stable ? ' เชื่อมแล้ว' : ' ยังไม่เชื่อม') : 'เกล็ดเลือดที่ลอยผ่าน') + ' · ' + s;
+    }
+    return s;
+  };
+
+  Game.prototype.renderCells = function () {
+    var st = this.stage, api = this.api, reach = this.reachable();
+    for (var key in this.cellEls) {
+      var g = this.cellEls[key], c = +g.getAttribute('data-c'), r = +g.getAttribute('data-r');
+      var k = api.kind(c, r), mv = !!reach[key];
+      g.setAttribute('class', 'cell k-' + k + (mv ? ' movable' : ''));
+      g.setAttribute('tabindex', mv ? '0' : '-1');
+      g.setAttribute('aria-label', this.cellInfo(c, r) + (mv ? ' · แตะเพื่อเดินมาที่นี่ (' + reach[key] + ' AP)' : ''));
+      var label = st.tileLabel ? st.tileLabel(api, k, c, r) : '';
+      var t = g.querySelector('text');
+      if (label) {
+        if (!t) t = el('text', { x: cx(c), y: cy(c, r) + 3.5 }, g);
+        t.textContent = label;
+      } else if (t) t.remove();
+    }
+    this.gFx.innerHTML = '';
+    var self = this;
+    (this.G.fields || []).forEach(function (f) {
+      el('circle', { class: 'field ' + f.type, cx: cx(f.c), cy: cy(f.c, f.r), r: (f.radius + 0.45) * HH }, self.gFx);
+    });
+    if (st.fx) st.fx(api, this.gFx, { cx: cx, cy: cy, el: el, S: S, HH: HH });
+  };
+
+  /* ---------------- panels ---------------- */
+  Game.prototype.renderPanels = function () {
+    var st = this.stage, G = this.G, api = this.api, p = this.player(), self = this;
+    document.getElementById('turn').textContent = G.turn;
+    if (st.phases) document.getElementById('phase').textContent = st.phases(api);
+    document.getElementById('modeSub').textContent = st.modeLabel ? st.modeLabel(G.mode) : 'เกล็ดเลือด 1 เซลล์';
+    var pips = '';
+    for (var i = 0; i < (st.ap || 3); i++) pips += '<span class="pip' + (i < G.ap ? '' : ' off') + '"></span>';
+    var pipEl = document.getElementById('apPips');
+    pipEl.innerHTML = pips;
+    pipEl.setAttribute('aria-label', 'เหลือ ' + G.ap + ' จาก ' + (st.ap || 3) + ' AP');
+    document.getElementById('apHint').textContent =
+      (st.anchored && st.anchored(G)) ? 'ยึดเกาะแล้ว เคลื่อนที่เองไม่ได้' : 'แตะช่องที่มีกรอบเส้นประเพื่อเดินไป ช่องละ 1 AP';
+
+    document.getElementById('bNum').textContent = G.bleed + ' / ' + st.maxB;
+    document.getElementById('tNum').textContent = G.thromb + ' / ' + st.maxT;
+    document.getElementById('bBar').style.width = Math.min(100, G.bleed / st.maxB * 100) + '%';
+    document.getElementById('tBar').style.width = Math.min(100, G.thromb / st.maxT * 100) + '%';
+    [['bMeter', 'lastB', G.bleed], ['tMeter', 'lastT', G.thromb]].forEach(function (m) {
+      var elm = document.getElementById(m[0]);
+      if (self[m[1]] != null && m[2] > self[m[1]] && elm) {
+        elm.classList.remove('hit');
+        void elm.offsetWidth;
+        elm.classList.add('hit');
+      }
+      self[m[1]] = m[2];
+    });
+    document.getElementById('bMeter').setAttribute('aria-valuenow', G.bleed);
+    document.getElementById('tMeter').setAttribute('aria-valuenow', G.thromb);
+    document.getElementById('balNote').textContent = st.balanceNote ? st.balanceNote(api) : '';
+
+    var idx = st.ladderIndex ? st.ladderIndex(api) : 0;
+    document.getElementById('ladder').innerHTML = (st.ladder || []).map(function (s, i) {
+      var cls = i === idx ? 'now' : i < idx ? 'done' : '';
+      return '<li class="' + cls + '"' + (i === idx ? ' aria-current="step"' : '') + '>' + s.t + (i < idx ? ' ✓' : '') +
+        '<small>' + s.d + '</small></li>';
+    }).join('');
+    document.getElementById('ladWarn').textContent = st.warn ? (st.warn(api) || '') : '';
+
+    document.getElementById('sidePanels').innerHTML = (st.panels ? st.panels(api) : []).map(function (sec) {
+      return '<section class="panel"><h2>' + esc(sec.h) + '</h2>' + sec.html + '</section>';
+    }).join('');
+
+    var html = '', slot = 0;
+    this.hotkeys = {};
+    (st.actions || []).forEach(function (a) {
+      if (a.hidden && a.hidden(api)) return;
+      var why = G.over ? 'จบด่านแล้ว' : (G.busy ? 'กำลังเดิน' : a.check(api));
+      if (!why && G.ap < a.cost) why = 'AP ไม่พอ';
+      var sub = typeof a.sub === 'function' ? a.sub(api) : a.sub;
+      var trap = a.trap && a.trap(api);
+      slot += 1;
+      self.hotkeys[String(slot)] = a.id;
+      html += '<button type="button" class="act' + (why || trap ? '' : ' ready') + '" data-act="' + a.id + '"' + (why ? ' disabled' : '') + '>' +
+        '<span class="key">' + slot + '</span>' +
+        '<span class="cost">' + a.cost + ' AP</span>' +
+        '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#' + icon(a.id) + '"/></svg>' +
+        '<span class="t">' + a.t + '</span><span class="s">' + esc(why || sub || '') + '</span></button>';
+    });
+    html += '<button type="button" class="act end" id="btnEnd"' + (G.over || G.busy ? ' disabled' : '') + '>' +
+      '<span class="key dark">E</span>' +
+      '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-end"/></svg>' +
+      '<span class="t">จบเทิร์น</span><span class="s">กระแสเลือดไหล</span></button>';
+    document.getElementById('actions').innerHTML = html;
+
+    document.getElementById('coach').textContent = st.coach(api);
+    document.getElementById('log').innerHTML = G.log.slice(0, 40).map(function (l) {
+      return '<li class="' + l.cls + '"><b>เทิร์น ' + l.turn + '</b> · ' + l.text + '</li>';
+    }).join('');
+    document.getElementById('legend').innerHTML = (st.legend || []).map(function (L) {
+      var mark = L.sprite
+        ? '<svg width="18" height="20" aria-hidden="true"><use href="#' + L.sprite + '"/></svg>'
+        : '<span class="' + (L.dot ? 'dot' : 'sw') + '" style="background:' + L.color + (L.border ? ';border:' + L.border : '') + '"></span>';
+      return '<div>' + mark + ' ' + esc(L.text) + '</div>';
+    }).join('');
+  };
+
+  Game.prototype.render = function () { this.renderCells(); this.renderTokens(); this.renderPanels(); };
+
+  /* ---------------- turn loop ---------------- */
+  Game.prototype.doAction = function (id) {
+    var G = this.G, api = this.api;
+    if (G.over || G.busy) return;
+    var a = (this.stage.actions || []).filter(function (x) { return x.id === id; })[0];
+    if (!a || (a.hidden && a.hidden(api)) || a.check(api) || G.ap < a.cost) return;
+    G.ap -= a.cost;
+    a.run(api);
+    this.render();
+  };
+
+  Game.prototype.drift = function () {
+    var st = this.stage, G = this.G, self = this;
+    var movers = G.ents.filter(function (e) {
+      return !e.gone && (e.kind === 'rbc' || (e.kind === 'plt' && e.state !== 'plug') ||
+        (e.kind === 'player' && st.playerDrifts !== false && !(st.anchored && st.anchored(G))));
+    });
+    movers.sort(function (a, b) { return b.c - a.c; });
+    movers.forEach(function (e) {
+      var sp = st.speed[e.r] || 0;
+      for (var i = 0; i < sp; i++) {
+        if (st.onDriftStep && st.onDriftStep(self.api, e)) return;
+        var nc = e.c + 1;
+        if (nc >= st.cols) {
+          if (e.kind !== 'player') { e.gone = true; return; }
+          var rows = [e.r];
+          for (var k = 1; k < st.rows - 1; k++) rows.push(k);
+          for (var j = 0; j < rows.length; j++) if (!self.at(0, rows[j])) { e.c = 0; e.r = rows[j]; break; }
+          e.jump = true;
+          self.addLog('กระแสพาน้องเกล็ดน้อยเลยจุดเกิดเหตุไป ต้องวนกลับมาใหม่', 'bad');
+          return;
+        }
+        if (self.at(nc, e.r)) break;
+        e.c = nc;
+        e.face = 1;
+      }
+      if (st.onDriftStep) st.onDriftStep(self.api, e);
+    });
+    G.ents = G.ents.filter(function (e) { return !e.gone; });
+    if (st.spawn) st.spawn(this.api);
+  };
+
+  Game.prototype.endTurn = function () {
+    var st = this.stage, G = this.G, api = this.api, self = this;
+    if (G.over || G.busy) return;
+    G.busy = true;
+    st.endTurn(api);
+    if (G.over) { G.busy = false; return; }
+    if (st.flowDrift !== false) this.drift();
+    if (st.afterDrift) st.afterDrift(api);
+    if (G.over) { G.busy = false; return; }
+
+    if (G.thromb >= st.maxT) { G.thromb = st.maxT; G.busy = false; this.finish('thrombosis'); return; }
+    if (G.bleed >= st.maxB) { G.bleed = st.maxB; G.busy = false; this.finish('bleeding'); return; }
+
+    if (st.win(api)) {
+      G.held += 1;
+      if (G.held >= (st.holdTurns == null ? 1 : st.holdTurns)) { G.busy = false; this.finish('win'); return; }
+      if (st.holdNote) this.addLog(st.holdNote, 'good');
+    } else if (G.held) {
+      G.held = 0;
+      if (st.lostHoldNote) this.addLog(st.lostHoldNote, 'bad');
+    }
+
+    G.turn += 1;
+    G.ap = st.ap || 3;
+    G.busy = false;
+    this.render();
+  };
+
+  Game.prototype.finish = function (res) {
+    var st = this.stage, G = this.G, self = this;
+    G.over = res;
+    this.addLog(st.endLog ? st.endLog(res) : (res === 'win' ? 'ผ่านด่าน' : 'จบด่าน'), res === 'win' ? 'good' : 'bad');
+    if (res === 'win') markCleared(st.id);
+    this.render();
+    var game = this.G;
+    setTimeout(function () { if (self.G === game) Thrombo.summary(self, res); }, 650);
+  };
+
+  /* ---------------- overlays ---------------- */
+  function overlay(id, html) {
+    var ov = document.getElementById(id);
+    if (!ov) { ov = h('div', { class: 'overlay', id: id, role: 'dialog', 'aria-modal': 'true' }, document.body); }
+    ov.innerHTML = '<div class="sheet">' + html + '</div>';
+    ov.hidden = false;
+    ov.scrollTop = 0;
+    return ov;
+  }
+  function closeOverlay(id) { var ov = document.getElementById(id); if (ov) ov.hidden = true; }
+
+  var API = {
+    stages: function () {
+      return Object.keys(window.STAGES).map(function (k) { return window.STAGES[k]; })
+        .sort(function (a, b) { return a.id - b.id; });
+    },
+
+    hub: function () {
+      if (API.current && API.current.keyHandler) document.removeEventListener('keydown', API.current.keyHandler);
+      if (API.current && API.current.flow) API.current.flow.stop();
+      API.current = null;
+      closeOverlay('intro'); closeOverlay('summary');
+      var done = cleared();
+      var cards = API.stages().map(function (s) {
+        return '<button class="stage-card" type="button" data-stage="' + s.id + '">' +
+          '<div class="hd"><span class="no">ด่าน ' + s.id + '</span>' +
+          (done.indexOf(s.id) >= 0 ? '<span class="done">✓ ผ่านแล้ว</span>' : '<span class="ds">' + esc(s.shear) + '</span>') + '</div>' +
+          '<div class="nm">' + esc(s.place) + '</div>' +
+          '<div class="ds">' + esc(s.learn) + '</div></button>';
+      }).join('');
+      document.getElementById('app').innerHTML =
+        '<div class="wrap hub">' +
+        '<div class="hub-hero"><svg width="112" height="126" aria-hidden="true" class="hero-kled"><use href="#kled"/></svg>' +
+        '<div>' + logo('big') + '<h1>เส้นทางเกล็ดเลือด</h1>' +
+        '<p class="lede">เล่นเป็นน้องเกล็ดน้อย เกล็ดเลือดหนึ่งเซลล์ที่ต้องปิดแผลให้ได้โดยไม่ทำให้หลอดเลือดอุดตัน ' +
+        'แต่ละด่านสอนหนึ่งขั้นของ hemostasis เลือกด่านที่ต้องการได้เลย</p></div></div>' +
+        '<div class="stages">' + cards + '</div>' +
+        '<div class="hub-prog">ผ่านแล้ว <b>' + done.length + ' / ' + API.stages().length + '</b> ด่าน · กดเลข 1-9 เพื่อใช้แอ็กชัน และกด E เพื่อจบเทิร์นได้เมื่ออยู่ในด่าน</div>' +
+        '<div class="hub-note">ร่างสื่อการสอนสำหรับอาจารย์ตรวจทาน ยังไม่ผ่านการรับรอง · ค่าตัวเลขในเกมปรับเพื่อการเล่น ไม่ใช่ค่าทางสรีรวิทยา · ' +
+        'ความคืบหน้าเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น</div></div>';
+      document.querySelector('.stages').addEventListener('click', function (ev) {
+        var b = ev.target.closest('[data-stage]');
+        if (b) API.play(+b.getAttribute('data-stage'));
+      });
+      try { location.hash = ''; } catch (e) { /* hash is a nicety */ }
+    },
+
+    intro: function (stage, mode, resume) {
+      var modes = stage.modes || [];
+      var html =
+        '<div class="intro-hero"><svg width="84" height="94" aria-hidden="true"><use href="#kled"/></svg>' +
+        '<div>' + logo('small') + '<div class="eyebrow">ด่าน ' + stage.id + '</div><h1>' + esc(stage.place) + '</h1>' +
+        '<div style="color:var(--fg-2)">' + esc(stage.shear) + ' · ' + esc(stage.learn) + '</div></div></div>' +
+        '<p>' + stage.intro.lead + '</p>' +
+        '<h2>ลำดับที่ต้องทำ</h2><ol>' + stage.intro.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>' +
+        (stage.intro.note ? '<p style="color:var(--fg-2);font-size:13px">' + stage.intro.note + '</p>' : '') +
+        (modes.length > 1 ? '<div class="mode-row"><span class="mode-note">เลือกผู้ป่วย:</span>' +
+          modes.map(function (m) {
+            return '<button class="mode-btn" type="button" data-mode="' + m.id + '" aria-pressed="' + (m.id === mode) + '">' + esc(m.label) + '</button>';
+          }).join('') + '</div><div class="mode-note" id="modeDesc">' +
+          esc((modes.filter(function (m) { return m.id === mode; })[0] || modes[0]).desc) + '</div>' : '') +
+        '<div class="row-btns"><button class="primary" id="btnStart" type="button">' + (resume ? 'กลับไปเล่น' : 'เริ่มด่าน') + '</button>' +
+        '<button class="btn-ghost" id="btnHub2" type="button">เลือกด่านอื่น</button></div>';
+      var ov = overlay('intro', html);
+      ov.querySelector('#btnStart').addEventListener('click', function () {
+        closeOverlay('intro');
+        if (!resume) API.start(stage, API.pendingMode || mode);
+      });
+      ov.querySelector('#btnHub2').addEventListener('click', function () { closeOverlay('intro'); API.hub(); });
+      API.pendingMode = mode;
+      if (modes.length > 1) {
+        ov.querySelectorAll('[data-mode]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var id = b.getAttribute('data-mode');
+            API.pendingMode = id;
+            ov.querySelectorAll('[data-mode]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+            var m = modes.filter(function (x) { return x.id === id; })[0];
+            ov.querySelector('#modeDesc').textContent = m ? m.desc : '';
+            if (resume && API.current) { closeOverlay('intro'); API.play(stage.id, id); }
+          });
+        });
+      }
+      return ov;
+    },
+
+    play: function (id, mode) {
+      var stage = window.STAGES[id];
+      if (!stage) { API.hub(); return; }
+      if (API.current && API.current.keyHandler) document.removeEventListener('keydown', API.current.keyHandler);
+      if (API.current && API.current.flow) API.current.flow.stop();
+      API.current = null;
+      document.getElementById('app').innerHTML = '';
+      closeOverlay('summary');
+      API.pendingMode = mode || (stage.modes && stage.modes[0] && stage.modes[0].id) || 'normal';
+      API.intro(stage, API.pendingMode, false);
+      try { location.hash = 'stage-' + id; } catch (e) { /* hash is a nicety */ }
+    },
+
+    start: function (stage, mode) {
+      if (API.current && API.current.keyHandler) document.removeEventListener('keydown', API.current.keyHandler);
+      if (API.current && API.current.flow) API.current.flow.stop();
+      API.current = new Game(stage, mode);
+      window.__T = API.current;
+      return API.current;
+    },
+
+    summary: function (game, res) {
+      var st = game.stage, G = game.G, sum = st.summary, win = res === 'win';
+      var rows = (sum.stats(game.api) || []).map(function (r) {
+        return '<tr><td>' + esc(r[0]) + '</td><td class="num">' + esc(r[1]) + '</td></tr>';
+      }).join('');
+      var map = '<div class="tbl-scroll"><table class="map"><thead><tr><th>สิ่งที่เกิดในเกม</th><th>กลไกจริง</th></tr></thead><tbody>' +
+        sum.map.map(function (m) { return '<tr><td>' + m[0] + '</td><td>' + m[1] + '</td></tr>'; }).join('') +
+        '</tbody></table></div>';
+      var quiz = sum.quiz.map(function (q, i) {
+        return '<div class="q" data-q="' + i + '"><p class="stem">' + (i + 1) + '. ' + esc(q.stem) + '</p><div class="opts">' +
+          q.opts.map(function (o, j) { return '<button type="button" class="opt" data-q="' + i + '" data-o="' + j + '">' + String.fromCharCode(65 + j) + '. ' + esc(o) + '</button>'; }).join('') +
+          '</div><div class="why" hidden></div></div>';
+      }).join('');
+      var next = window.STAGES[st.id + 1];
+      var html =
+        '<div class="eyebrow">สรุปการเรียนรู้ · ด่าน ' + st.id + (st.modeLabel ? ' · ' + esc(st.modeLabel(G.mode)) : '') + '</div>' +
+        '<div class="result"><h1>' + esc(sum.title(res, game.api)) + '</h1>' +
+        '<span class="tag ' + (win ? 'win' : 'lose') + '">' + (win ? '✓ ผ่านด่าน' : '✕ ยังไม่ผ่าน') + '</span></div>' +
+        '<p>' + sum.lesson(res, game.api) + '</p>' +
+        '<h2>ผลการเล่น</h2><table class="stats">' + rows + '</table>' +
+        '<h2>เกมนี้สอนอะไร</h2>' + map +
+        '<h2>เชื่อมกับคลินิก</h2>' + sum.clinic(game.api) +
+        '<h2>ทบทวน ' + sum.quiz.length + ' ข้อ</h2>' + quiz +
+        '<div class="row-btns">' +
+        (win && next ? '<button class="primary" id="btnNext" type="button">ไปด่าน ' + next.id + '</button>' : '<button class="primary" id="btnAgain" type="button">เล่นอีกครั้ง</button>') +
+        (win && next ? '<button class="btn-ghost" id="btnAgain" type="button">เล่นด่านนี้ซ้ำ</button>' : '') +
+        '<button class="btn-ghost" id="btnHub3" type="button">เลือกด่าน</button>' +
+        '<button class="btn-ghost" id="btnBoard" type="button">ดูกระดานสุดท้าย</button></div>' +
+        '<div class="note-draft">' + sum.refs + '</div>';
+      var ov = overlay('summary', html);
+      ov.querySelector('#btnAgain').addEventListener('click', function () { API.play(st.id, G.mode); });
+      if (ov.querySelector('#btnNext')) ov.querySelector('#btnNext').addEventListener('click', function () { API.play(next.id); });
+      ov.querySelector('#btnHub3').addEventListener('click', function () { API.hub(); });
+      ov.querySelector('#btnBoard').addEventListener('click', function () { closeOverlay('summary'); });
+      ov.addEventListener('click', function (ev) {
+        var b = ev.target.closest('.opt');
+        if (!b) return;
+        var qi = +b.getAttribute('data-q'), oi = +b.getAttribute('data-o'), q = sum.quiz[qi], box = b.closest('.q');
+        if (box.getAttribute('data-done')) return;
+        box.setAttribute('data-done', '1');
+        box.querySelectorAll('.opt').forEach(function (o, j) {
+          if (j === q.ans) { o.classList.add('right'); o.textContent = '✓ ' + o.textContent; }
+          else if (j === oi) { o.classList.add('wrong'); o.textContent = '✕ ' + o.textContent; }
+          else o.classList.add('fade');
+        });
+        var why = box.querySelector('.why');
+        why.hidden = false;
+        why.textContent = (oi === q.ans ? 'ถูกต้อง ' : 'คำตอบคือข้อ ' + String.fromCharCode(65 + q.ans) + ' ') + q.why;
+      });
+    },
+
+    boot: function () {
+      var m = /^#stage-(\d+)$/.exec(location.hash || '');
+      if (m && window.STAGES[+m[1]]) API.play(+m[1]); else API.hub();
+      window.addEventListener('hashchange', function () {
+        var mm = /^#stage-(\d+)$/.exec(location.hash || '');
+        if (mm && window.STAGES[+mm[1]] && (!API.current || API.current.stage.id !== +mm[1])) API.play(+mm[1]);
+      });
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape') { closeOverlay('intro'); if (API.current && API.current.G.over) closeOverlay('summary'); }
+      });
+    },
+
+    Game: Game,
+    util: { el: el, cx: cx, cy: cy, hexDist: hexDist, esc: esc }
+  };
+  return API;
+})();
+/* Isometric 3D renderer — a prototype that replaces only the board drawing.
+   The rules, panels, coach, summary and quiz all come from the same engine and stage modules
+   as the 2D build. The hex layer stays as a transparent SVG on top so that keyboard focus,
+   aria labels and taps keep working exactly as before. */
+(function () {
+  'use strict';
+  if (!window.THREE || !window.Thrombo) return;
+  var THREE = window.THREE;
+  var SQ3 = Math.sqrt(3);
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function wx(c) { return c * 1.5; }
+  function wz(c, r) { return r * SQ3 + (c & 1 ? SQ3 / 2 : 0); }
+
+  // three-step toon ramp
+  function toonRamp() {
+    var data = new Uint8Array([80, 150, 225, 255]);
+    var tex = new THREE.DataTexture(data, data.length, 1, THREE.RedFormat);
+    tex.minFilter = tex.magFilter = THREE.NearestFilter;
+    tex.needsUpdate = true;
+    return tex;
+  }
+  var RAMP = null;
+  function toon(color, extra) {
+    var o = { color: new THREE.Color(color), gradientMap: RAMP };
+    if (extra) for (var k in extra) o[k] = extra[k];
+    return new THREE.MeshToonMaterial(o);
+  }
+  function outlineOf(mesh, scale) {
+    var o = new THREE.Mesh(mesh.geometry, new THREE.MeshBasicMaterial({ color: 0x1A0A0C, side: THREE.BackSide }));
+    o.scale.multiplyScalar(scale || 1.07);
+    o.position.copy(mesh.position);
+    o.rotation.copy(mesh.rotation);
+    return o;
+  }
+
+  var TILE = {
+    wall: { color: 0x8A4049, h: 1.15 },
+    lumen: { color: 0x4A1E28, h: 0.12 },
+    collagen: { color: 0xD9B07A, h: 0.5 },
+    vwf: { color: 0x36A795, h: 0.5 },
+    leak: { color: 0xD15A1E, h: 0.34 },
+    wound: { color: 0xD15A1E, h: 0.34 },
+    tf: { color: 0x6E5A9E, h: 0.6 }
+  };
+  function tileSpec(k) { return TILE[k] || TILE.lumen; }
+  function tileH(stage, kind, r) {
+    if (kind === 'wall' && r === stage.rows - 1) return 0.4;
+    return tileSpec(kind).h;
+  }
+
+  /* ---------------- character models ---------------- */
+  function kledModel() {
+    var g = new THREE.Group();
+    var skin = toon(0xF0A454), skinDark = toon(0xD5832F);
+    var body = new THREE.Mesh(new THREE.SphereGeometry(0.46, 24, 18), skin);
+    body.scale.set(1, 1.06, 0.95);
+    body.position.y = 0.5;
+    body.castShadow = true;
+    g.add(outlineOf(body, 1.08));
+    g.add(body);
+    [-1, 1].forEach(function (s) {
+      var ear = new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 12), skinDark);
+      ear.position.set(s * 0.3, 0.88, -0.02);
+      ear.castShadow = true;
+      g.add(ear);
+      var arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.14, 4, 10), skinDark);
+      arm.position.set(s * 0.46, 0.4, 0.02);
+      arm.rotation.z = s * 0.3;
+      g.add(arm);
+      var foot = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 10), skinDark);
+      foot.scale.set(1, 0.7, 1.15);
+      foot.position.set(s * 0.19, 0.1, 0.06);
+      g.add(foot);
+      var eye = new THREE.Mesh(new THREE.SphereGeometry(0.135, 16, 14), new THREE.MeshBasicMaterial({ color: 0xF7ECDB }));
+      eye.position.set(s * 0.17, 0.56, 0.37);
+      eye.scale.set(1, 1.12, 0.6);
+      g.add(eye);
+      var pupil = new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 12), new THREE.MeshBasicMaterial({ color: 0x19120F }));
+      pupil.position.set(s * 0.165, 0.555, 0.43);
+      pupil.scale.set(1, 1.1, 0.5);
+      g.add(pupil);
+      var spark = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 8), new THREE.MeshBasicMaterial({ color: 0xFFFFFF }));
+      spark.position.set(s * 0.13, 0.605, 0.46);
+      g.add(spark);
+    });
+    var mouth = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 10), new THREE.MeshBasicMaterial({ color: 0x8E2130 }));
+    mouth.scale.set(1.25, 0.8, 0.5);
+    mouth.position.set(0, 0.41, 0.44);
+    g.add(mouth);
+
+    // pseudopods appear when the platelet activates
+    var pods = new THREE.Group();
+    for (var i = 0; i < 8; i++) {
+      var a = Math.PI / 4 * i;
+      var pod = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), skinDark);
+      pod.position.set(Math.cos(a) * 0.5, 0.5 + Math.sin(a) * 0.18, Math.sin(a) * 0.46);
+      pod.scale.set(1.3, 0.7, 0.7);
+      pod.rotation.y = -a;
+      pods.add(pod);
+    }
+    pods.visible = false;
+    pods.name = 'pods';
+    g.add(pods);
+    var halo = new THREE.Mesh(
+      new THREE.CircleGeometry(0.62, 28),
+      new THREE.MeshBasicMaterial({ color: 0xF2B84B, transparent: true, opacity: 0.22 })
+    );
+    halo.rotation.x = -Math.PI / 2;
+    halo.position.y = 0.02;
+    g.add(halo);
+    return g;
+  }
+  function pltModel() {
+    var g = new THREE.Group();
+    var m = new THREE.Mesh(new THREE.SphereGeometry(0.33, 18, 12), toon(0xEBD8A8));
+    m.scale.set(1, 0.42, 1);
+    m.position.y = 0.16;
+    m.castShadow = true;
+    g.add(m);
+    return g;
+  }
+  function rbcModel() {
+    var g = new THREE.Group();
+    var m = new THREE.Mesh(new THREE.SphereGeometry(0.38, 20, 14), toon(0xA33039));
+    m.scale.set(1, 0.4, 1);
+    m.position.y = 0.2;
+    m.castShadow = true;
+    g.add(m);
+    var dip = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.09, 8, 18), toon(0x6E1F27));
+    dip.rotation.x = Math.PI / 2;
+    dip.position.y = 0.3;
+    g.add(dip);
+    return g;
+  }
+  function clotModel() {
+    var g = new THREE.Group();
+    var m = new THREE.Mesh(new THREE.DodecahedronGeometry(0.34, 0), toon(0x55202B));
+    m.position.y = 0.3;
+    m.castShadow = true;
+    g.add(m);
+    return g;
+  }
+  function modelFor(kind) {
+    if (kind === 'player') return kledModel();
+    if (kind === 'plt') return pltModel();
+    if (kind === 'rbc') return rbcModel();
+    if (kind === 'clot') return clotModel();
+    return pltModel();
+  }
+
+  /* ---------------- renderer ---------------- */
+  var Game = window.Thrombo.Game;
+  var proto = Game.prototype;
+
+  proto.buildBoard = function () {
+    var st = this.stage, self = this;
+    var board = document.querySelector('.board');
+    board.classList.add('is3d');
+    RAMP = RAMP || toonRamp();
+
+    var canvas = document.createElement('canvas');
+    canvas.className = 'scene3d';
+    canvas.setAttribute('aria-hidden', 'true');
+    board.insertBefore(canvas, board.firstChild);
+
+    var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    var scene = new THREE.Scene();
+    scene.fog = new THREE.Fog(0x120A0D, 26, 46);
+
+    var cw = (st.cols - 1) * 1.5, cz = (st.rows - 1) * SQ3;
+    var center = new THREE.Vector3(cw / 2, 0, cz / 2);
+    var cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 120);
+    cam.position.set(center.x + 15, 13, center.z + 15);
+    cam.lookAt(center);
+
+    scene.add(new THREE.HemisphereLight(0xFFE0C2, 0x50202A, 1.5));
+    var key = new THREE.DirectionalLight(0xFFF0D6, 2.1);
+    key.position.set(center.x + 8, 15, center.z + 3);
+    key.target.position.copy(center);
+    key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024);
+    var sc = key.shadow.camera;
+    sc.left = -cw * 0.8; sc.right = cw * 0.8; sc.top = cz * 1.3; sc.bottom = -cz * 1.3;
+    sc.near = 1; sc.far = 60;
+    key.shadow.bias = -0.0015;
+    scene.add(key); scene.add(key.target);
+    var rim = new THREE.DirectionalLight(0x9FC2FF, 0.75);
+    rim.position.set(center.x - 10, 7, center.z - 12);
+    scene.add(rim);
+
+    // the lumen floor under everything, so the vessel reads as a channel
+    var floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(cw + 10, cz + 10),
+      new THREE.MeshToonMaterial({ color: 0x2A1018, gradientMap: RAMP })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.set(center.x, -0.04, center.z);
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    // one instanced hex for the whole board
+    var hex = new THREE.CylinderGeometry(0.92, 0.92, 1, 6, 1);
+    hex.rotateY(Math.PI / 6);
+    hex.translate(0, 0.5, 0);
+    var tiles = new THREE.InstancedMesh(hex, toon(0xFFFFFF), st.cols * st.rows);
+    tiles.castShadow = true; tiles.receiveShadow = true;
+    scene.add(tiles);
+
+    var dummy = new THREE.Object3D(), col = new THREE.Color();
+    this.tileIndex = {};
+    var i = 0;
+    for (var c = 0; c < st.cols; c++) {
+      for (var r = 0; r < st.rows; r++) {
+        var kind = this.api.kind(c, r), spec = tileSpec(kind);
+        dummy.position.set(wx(c), 0, wz(c, r));
+        dummy.scale.set(1, tileH(st, kind, r), 1);
+        dummy.updateMatrix();
+        tiles.setMatrixAt(i, dummy.matrix);
+        tiles.setColorAt(i, col.setHex(spec.color));
+        this.tileIndex[c + ',' + r] = i;
+        i += 1;
+      }
+    }
+    tiles.instanceMatrix.needsUpdate = true;
+    if (tiles.instanceColor) tiles.instanceColor.needsUpdate = true;
+
+    this.three = {
+      renderer: renderer, scene: scene, cam: cam, tiles: tiles, dummy: dummy, color: new THREE.Color(),
+      center: center, cw: cw, cz: cz, canvas: canvas, board: board, tokens: {}, fields: new THREE.Group(), t0: performance.now()
+    };
+    scene.add(this.three.fields);
+
+    // transparent hex layer on top: taps, focus ring and screen-reader labels
+    this.svg = document.getElementById('svg');
+    this.svg.innerHTML = '';
+    this.tokEls = {};        // the 2D walk code keeps a handle here; 3D has none
+    this.gCells = window.Thrombo.util.el('g', {}, this.svg);
+    this.cellEls = {};
+    for (var c2 = 0; c2 < st.cols; c2++) {
+      for (var r2 = 0; r2 < st.rows; r2++) {
+        var g = window.Thrombo.util.el('g', { class: 'cell', 'data-c': c2, 'data-r': r2, role: 'button', tabindex: '-1' }, this.gCells);
+        window.Thrombo.util.el('polygon', { points: '0,0' }, g);
+        this.cellEls[c2 + ',' + r2] = g;
+      }
+    }
+
+    var host = document.querySelector('.a-board');
+    if (host && !host.querySelector('.proto-note')) {
+      var note = document.createElement('div');
+      note.className = 'proto-note';
+      note.innerHTML = 'ต้นแบบ 3D ของด่าน 1 · กติกา ตัวเลข และเนื้อหาทั้งหมดเหมือนเวอร์ชัน 2D ทุกประการ ' +
+        'เปลี่ยนเฉพาะวิธีวาดกระดาน ช่องหกเหลี่ยมโปร่งใสที่ทับอยู่ยังกดและใช้คีย์บอร์ดได้เหมือนเดิม';
+      host.appendChild(note);
+    }
+    this.resize3d();
+    if (window.ResizeObserver) new ResizeObserver(function () { self.resize3d(); }).observe(board);
+    else window.addEventListener('resize', function () { self.resize3d(); });
+
+    var loop = function () {
+      self.three.raf = requestAnimationFrame(loop);
+      self.tick3d();
+    };
+    loop();
+  };
+
+  proto.resize3d = function () {
+    var t = this.three;
+    if (!t) return;
+    var rect = t.board.getBoundingClientRect();
+    var w = Math.max(240, rect.width - 16), h = Math.max(230, Math.round(w * 0.47));
+    t.canvas.style.width = w + 'px';
+    t.canvas.style.height = h + 'px';
+    t.renderer.setSize(w, h, false);
+    // fit the whole board: project its bounding box into camera space and frame that
+    t.cam.updateMatrixWorld(true);
+    var inv = t.cam.matrixWorldInverse, v = new THREE.Vector3();
+    var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    var xs = [-1.1, t.cw + 1.1], ys = [0, 1.2], zs = [-1.1, t.cz + 1.1];
+    for (var a = 0; a < 2; a++) for (var b = 0; b < 2; b++) for (var c = 0; c < 2; c++) {
+      v.set(xs[a], ys[b], zs[c]).applyMatrix4(inv);
+      minX = Math.min(minX, v.x); maxX = Math.max(maxX, v.x);
+      minY = Math.min(minY, v.y); maxY = Math.max(maxY, v.y);
+    }
+    var pad = 0.25;
+    var halfW = (maxX - minX) / 2 + pad, halfH = (maxY - minY) / 2 + pad;
+    var aspect = w / h;
+    if (halfW / halfH > aspect) halfH = halfW / aspect; else halfW = halfH * aspect;
+    var mx = (minX + maxX) / 2, my = (minY + maxY) / 2;
+    t.cam.left = mx - halfW; t.cam.right = mx + halfW;
+    t.cam.top = my + halfH; t.cam.bottom = my - halfH;
+    t.cam.updateProjectionMatrix();
+    this.svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    this.svg.style.position = 'absolute';
+    this.svg.style.left = t.canvas.offsetLeft + 'px';
+    this.svg.style.top = t.canvas.offsetTop + 'px';
+    this.svg.style.width = w + 'px';
+    this.svg.style.height = h + 'px';
+    this.syncOverlay();
+  };
+
+  // project each hex outline into screen space so the taps line up with what is drawn
+  proto.syncOverlay = function () {
+    var t = this.three, st = this.stage;
+    if (!t) return;
+    var rect = t.canvas.getBoundingClientRect(), w = rect.width, h = rect.height;
+    var v = new THREE.Vector3();
+    for (var key in this.cellEls) {
+      var parts = key.split(','), c = +parts[0], r = +parts[1];
+      var kind = this.api.kind(c, r), top = tileH(st, kind, r);
+      var pts = [];
+      for (var k = 0; k < 6; k++) {
+        var a = Math.PI / 3 * k + Math.PI / 6;
+        v.set(wx(c) + Math.cos(a) * 0.92, top, wz(c, r) + Math.sin(a) * 0.92);
+        v.project(t.cam);
+        pts.push(((v.x + 1) / 2 * w).toFixed(1) + ',' + ((1 - v.y) / 2 * h).toFixed(1));
+      }
+      this.cellEls[key].querySelector('polygon').setAttribute('points', pts.join(' '));
+      var label = this.cellEls[key].querySelector('text');
+      if (label) {
+        v.set(wx(c), top, wz(c, r));
+        v.project(t.cam);
+        label.setAttribute('x', ((v.x + 1) / 2 * w).toFixed(1));
+        label.setAttribute('y', ((1 - v.y) / 2 * h + 4).toFixed(1));
+      }
+    }
+  };
+
+  proto.tick3d = function () {
+    var t = this.three;
+    if (!t) return;
+    var now = performance.now(), dt = Math.min(0.05, (now - (t.last || now)) / 1000);
+    t.last = now;
+    for (var id in t.tokens) {
+      var tok = t.tokens[id];
+      var k = reduced ? 1 : 1 - Math.pow(0.0001, dt);
+      tok.group.position.lerp(tok.target, k);
+      if (tok.walking) {
+        tok.phase += dt * 11;
+        tok.group.position.y = Math.abs(Math.sin(tok.phase)) * 0.12;
+        var sq = 1 + Math.sin(tok.phase * 2) * 0.05;
+        tok.group.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq));
+      } else if (tok.group.position.y !== 0) {
+        tok.group.position.y *= 0.8;
+        tok.group.scale.set(1, 1, 1);
+      }
+      if (tok.faceTo !== undefined) {
+        var d = tok.faceTo - tok.group.rotation.y;
+        while (d > Math.PI) d -= Math.PI * 2;
+        while (d < -Math.PI) d += Math.PI * 2;
+        tok.group.rotation.y += d * (reduced ? 1 : Math.min(1, dt * 10));
+      }
+    }
+    t.fields.children.forEach(function (f) { f.rotation.z += dt * 0.5; });
+    t.renderer.render(t.scene, t.cam);
+  };
+
+  proto.paintScene = function () { /* the scene is built in buildBoard */ };
+
+  proto.renderCells = function () {
+    var st = this.stage, api = this.api, reach = this.reachable(), t = this.three;
+    for (var key in this.cellEls) {
+      var g = this.cellEls[key], c = +g.getAttribute('data-c'), r = +g.getAttribute('data-r');
+      var k = api.kind(c, r), mv = !!reach[key];
+      g.setAttribute('class', 'cell k-' + k + (mv ? ' movable' : ''));
+      g.setAttribute('tabindex', mv ? '0' : '-1');
+      g.setAttribute('aria-label', this.cellInfo(c, r) + (mv ? ' · แตะเพื่อเดินมาที่นี่ (' + reach[key] + ' AP)' : ''));
+      var label = st.tileLabel ? st.tileLabel(api, k, c, r) : '';
+      var txt = g.querySelector('text');
+      if (label) {
+        if (!txt) txt = window.Thrombo.util.el('text', { x: 0, y: 0 }, g);
+        txt.textContent = label;
+      } else if (txt) txt.remove();
+      // tiles that changed kind (a wound that sealed) need their colour refreshed
+      if (t) {
+        var idx = this.tileIndex[key], spec = tileSpec(k);
+        t.tiles.setColorAt(idx, t.color.setHex(spec.color));
+      }
+    }
+    if (t && t.tiles.instanceColor) t.tiles.instanceColor.needsUpdate = true;
+    this.syncOverlay();
+
+    // signal fields drawn as rings on the floor
+    if (t) {
+      while (t.fields.children.length) t.fields.remove(t.fields.children[0]);
+      (this.G.fields || []).forEach(function (f) {
+        var ring = new THREE.Mesh(
+          new THREE.RingGeometry((f.radius + 0.2) * 1.45, (f.radius + 0.42) * 1.45, 48),
+          new THREE.MeshBasicMaterial({ color: f.type === 'txa' ? 0xFF9F6B : 0xF2B84B, transparent: true, opacity: 0.5, side: THREE.DoubleSide })
+        );
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.set(wx(f.c), 0.06, wz(f.c, f.r));
+        t.fields.add(ring);
+      });
+    }
+  };
+
+  proto.renderTokens = function () {
+    var t = this.three, self = this, alive = {};
+    if (!t) return;
+    this.G.ents.forEach(function (e) {
+      if (e.gone) return;
+      alive[e.id] = 1;
+      var tok = t.tokens[e.id];
+      if (!tok) {
+        var group = modelFor(e.kind);
+        group.scale.setScalar(e.kind === 'player' ? 1.65 : 1.25);
+        group.position.set(wx(e.c), 0, wz(e.c, e.r));
+        t.scene.add(group);
+        tok = t.tokens[e.id] = { group: group, target: new THREE.Vector3(), phase: 0 };
+      }
+      tok.target.set(wx(e.c), 0, wz(e.c, e.r));
+      if (e.jump) { tok.group.position.copy(tok.target); e.jump = false; }
+      if (e.kind === 'player') {
+        tok.walking = self.G.busy;
+        tok.faceTo = e.face === -1 ? -Math.PI * 0.75 : Math.PI * 0.25;
+        tok.group.scale.setScalar(1.65);
+        var pods = tok.group.getObjectByName('pods');
+        if (pods) pods.visible = (e.state === 'activated' || e.state === 'procoagulant');
+      }
+      if (e.kind === 'plt') {
+        tok.group.scale.setScalar(e.state === 'plug' ? 1.35 : 1.15);
+        tok.group.children[0].material.color.setHex(e.stable ? 0xFFF0C4 : 0xD9C28C);
+      }
+    });
+    Object.keys(t.tokens).forEach(function (id) {
+      if (!alive[id]) {
+        t.scene.remove(t.tokens[id].group);
+        delete t.tokens[id];
+      }
+    });
+  };
+})();
+/* ด่าน 1 — หลอดเลือดฝอยผิวหนัง (แรงเฉือนต่ำ): ยึด collagen ตรง ๆ ด้วย GPVI และ α2β1 + vasoconstriction
+   โหมดผู้ป่วย scurvy: collagen ที่ไม่ถูก hydroxylate ทำให้ผนังเปราะและยึดได้ไม่ดี */
+window.STAGES[1] = (function () {
+  var NEAR = 3, WALL = 4;
+  var SURFACE = [3, 4, 5, 6, 7], LEAK = [4, 5, 6];
+  var K = window.PlugKit({ near: NEAR, surface: SURFACE, leak: LEAK, allowStack: true });
+
+  function scurvy(api) { return api.G.mode === 'scurvy'; }
+
+  return {
+    id: 1,
+    place: 'หลอดเลือดฝอยผิวหนัง',
+    shear: 'แรงเฉือนต่ำ',
+    learn: 'ยึด collagen ตรง ๆ ด้วย GPVI และ α2β1 และบทบาทของการหดหลอดเลือด',
+    cols: 11, rows: 5, ap: 3, maxB: 18, maxT: 8, holdTurns: 2,
+    speed: { 1: 1, 2: 1, 3: 1 },
+    flowTint: 0xFFC6A0, flowBase: 0.04,
+    mission: 'ปิดแผล 3 ช่องของหลอดเลือดฝอยด้วยก้อนเกล็ดเลือดที่เชื่อมแน่น และให้ก้อนอยู่ได้ 1 เทิร์น',
+    boardLabel: 'ภาพตัดตามยาวของหลอดเลือดฝอย ผนังบนและล่าง กระแสไหลช้าจากซ้ายไปขวา',
+    holdNote: 'แผลปิดครบแล้ว รออีก 1 เทิร์นให้ก้อนอยู่ตัว',
+    lostHoldNote: 'ก้อนอุดเปิดออกอีกครั้ง',
+    modes: [
+      { id: 'normal', label: 'ปกติ', desc: 'โหมดปกติ: collagen สมบูรณ์ ผนังหลอดเลือดแข็งแรงตามปกติ' },
+      { id: 'scurvy', label: 'ผู้ป่วยขาดวิตามินซี (scurvy)', desc: 'โหมด scurvy: collagen ขาด hydroxylation ผนังเปราะ เลือดซึมเพิ่มทุกเทิร์น และยึดเกาะได้ช้ากว่าปกติ' }
+    ],
+    modeLabel: function (m) { return m === 'scurvy' ? 'ผู้ป่วยขาดวิตามินซี' : 'ผู้ป่วยปกติ'; },
+
+    terrain: function (c, r) {
+      if (r === 0) return 'wall';
+      if (r === WALL) {
+        if (LEAK.indexOf(c) >= 0) return 'leak';
+        if (SURFACE.indexOf(c) >= 0) return 'collagen';
+        return 'wall';
+      }
+      return 'lumen';
+    },
+    anchored: function (G) {
+      var p = G.ents.filter(function (e) { return e.kind === 'player'; })[0];
+      return p && p.state !== 'resting';
+    },
+    intro: {
+      lead: 'มีดบาดผิวหนังตื้น ๆ หลอดเลือดฝอยขาด เลือดซึมออกช้า ๆ ที่นี่เลือดไหลช้า แรงเฉือนต่ำ เกล็ดเลือดจึงจับ collagen ได้โดยตรงไม่ต้องรอ vWF และกล้ามเนื้อเรียบของหลอดเลือดยังหดตัวช่วยลดเลือดออกได้',
+      steps: [
+        'เดินลงไปที่แถวชิดผนังล่าง เหนือช่อง collagen สีน้ำตาลทอง',
+        '<b>ยึด collagen</b> ด้วย GPVI และ α2β1 ที่แรงเฉือนต่ำยึดได้ทันทีโดยไม่ต้องจับ vWF ก่อน',
+        '<b>Activate</b> แล้วปล่อย <b>serotonin และ TXA₂</b> ให้หลอดเลือดหดตัว เลือดออกลดลงทันที',
+        'ปล่อย <b>ADP</b> เรียกเกล็ดเลือดที่ลอยผ่านมาปิดแผลช่องที่เหลือ แล้วปล่อย <b>α-granule</b> ให้ fibrinogen เชื่อมก้อน',
+        'ชนะเมื่อแผลทั้ง 3 ช่องปิดด้วยก้อนที่เชื่อมแล้ว และอยู่ได้ 1 เทิร์น'
+      ],
+      note: 'ด่านนี้เป็นด่านแรก กฎจึงผ่อนกว่าด่านอื่น ลองสังเกตว่าการยึด collagen ที่นี่ง่ายกว่าในด่าน 2 ซึ่งแรงเฉือนสูง'
+    },
+
+    setup: function (api) {
+      var G = api.G;
+      G.data = { dense: 3, alpha: 2, vaso: 0, vasoTurns: 0, alphaTurns: 0, surfaceNow: 0, stackedNow: 0 };
+      G.stats = { recruited: 0, stacked: 0, adhereTurn: null, vaso: 0, adp: 0, alpha: 0 };
+      api.add('player', 1, 2, { state: 'resting', face: 1 });
+      [[0, 3], [3, 1], [8, 3], [9, 1]].forEach(function (p) { api.add('plt', p[0], p[1], { state: 'flow' }); });
+      [[2, 2], [5, 2], [7, 1], [10, 2]].forEach(function (p) { api.add('rbc', p[0], p[1], {}); });
+      api.log('ผิวหนังถูกมีดบาด หลอดเลือดฝอยขาด collagen ใต้ผนังถูกเผย 5 ช่อง เลือดเริ่มซึม', '');
+      if (G.mode === 'scurvy') api.log('ผู้ป่วยขาดวิตามินซี collagen ไม่ถูก hydroxylate ผนังหลอดเลือดเปราะ เลือดซึมมากกว่าปกติ', 'bad');
+    },
+
+    ladder: [
+      { t: 'Resting', d: 'ลอยตามกระแสที่ไหลช้า' },
+      { t: 'Adhered', d: 'GPVI และ α2β1 กับ collagen' },
+      { t: 'Activated', d: 'pseudopod ปล่อยแกรนูล' }
+    ],
+    ladderIndex: function (api) { return ['resting', 'adhered', 'activated'].indexOf(api.P().state); },
+    stateName: function (s) { return { resting: 'Resting', adhered: 'Adhered', activated: 'Activated' }[s] || s; },
+    warn: function (api) {
+      return scurvy(api) ? 'ผนังเปราะจาก collagen ที่ผิดปกติ: Bleeding +1 ทุกเทิร์นเพิ่มจากแผลที่ยังเปิด' : '';
+    },
+    tileLabel: function (api, k, c) {
+      if (k === 'collagen') return 'collagen';
+      if (k === 'leak') return K.sealed(api, c) ? 'ปิด ✓' : 'แผล';
+      return '';
+    },
+    cellInfo: function (api, k, c, r) {
+      if (k === 'wall') return 'endothelium ปกติของหลอดเลือดฝอย ผนังบางชั้นเดียว';
+      if (k === 'collagen') return 'collagen ใต้ผนังที่ถูกเผย ที่แรงเฉือนต่ำ GPVI และ α2β1 จับได้โดยตรง';
+      if (k === 'leak') return K.sealed(api, c) ? 'แผลที่ปิดแล้ว' : 'แผล: เลือดซึมออก 1 หน่วยทุกเทิร์น';
+      return 'ช่องหลอดเลือดฝอย กระแสพาไป 1 ช่องต่อเทิร์น เลือดไหลช้าทั้งหลอด';
+    },
+    balanceNote: function (api) {
+      var G = api.G, open = K.openLeaks(api);
+      if (G.held) return 'แผลปิดครบแล้ว รออีก 1 เทิร์นให้ก้อนอยู่ตัว';
+      var add = Math.max(0, open - G.data.vasoTurns ? open - (G.data.vasoTurns > 0 ? 1 : 0) : open) + (scurvy(api) ? 1 : 0);
+      return 'แผลเปิด ' + open + ' ช่อง: Bleeding +' + Math.max(0, add) + ' ตอนจบเทิร์น' +
+        (G.data.vasoTurns > 0 ? ' (หลอดเลือดกำลังหดตัว ลดไป 1)' : '');
+    },
+    panels: function (api) {
+      var G = api.G;
+      return [{
+        h: 'คลังแกรนูล',
+        html: '<div class="kv"><span class="l">dense granule (ADP · serotonin)</span><b>' + G.data.dense + ' / 3</b>' +
+          '<span class="l">α-granule (fibrinogen)</span><b>' + G.data.alpha + ' / 2</b>' +
+          '<span class="l">หลอดเลือดหดตัว</span><b>' + (G.data.vasoTurns > 0 ? G.data.vasoTurns + ' เทิร์น' : 'ยังไม่หด') + '</b>' +
+          '<span class="l">เกล็ดเลือดในก้อนอุด</span><b>' + K.members(api).length + '</b></div>'
+      }];
+    },
+    legend: [
+      { sprite: 'kled', text: 'น้องเกล็ดน้อย (ผู้เล่น)' },
+      { sprite: 'pltSprite', text: 'เกล็ดเลือดอื่น' },
+      { sprite: 'rbcSprite', text: 'เม็ดเลือดแดง' },
+      { color: '#6B3038', text: 'ผนังหลอดเลือดฝอย' },
+      { color: '#C19C68', text: 'collagen ที่ถูกเผย' },
+      { color: '#C2501A', text: 'แผลที่ยังซึม' }
+    ],
+
+    actions: [
+      {
+        id: 'adhere', t: 'ยึด collagen', cost: 1, sub: 'GPVI · α2β1',
+        check: function (api) {
+          var p = api.P();
+          if (p.state !== 'resting') return 'ยึดแล้ว';
+          if (!K.aboveSurface(p)) return 'ต้องชิดช่อง collagen';
+          if (scurvy(api) && api.G.ap < 2) return 'collagen ผิดปกติ ต้อง 2 AP';
+          return '';
+        },
+        run: function (api) {
+          var p = api.P(), G = api.G;
+          if (scurvy(api)) {
+            G.ap -= 1;
+            api.log('collagen ที่ขาด hydroxyproline จับ GPVI ได้ไม่ดี ต้องใช้เวลามากกว่าปกติจึงยึดติด', 'bad');
+          }
+          p.state = 'adhered';
+          G.stats.adhereTurn = G.turn;
+          api.log('ยึด collagen ด้วย GPVI และ α2β1 ได้ทันที ที่แรงเฉือนต่ำไม่ต้องรอ vWF มาชะลอเซลล์ก่อน', 'good');
+        }
+      },
+      {
+        id: 'activate', t: 'Activate', cost: 1, sub: 'เปลี่ยนรูปร่าง',
+        check: function (api) {
+          var p = api.P();
+          if (p.state === 'activated') return 'ทำแล้ว';
+          if (p.state !== 'adhered') return 'ต้องยึดก่อน';
+          return '';
+        },
+        run: function (api) {
+          api.P().state = 'activated';
+          api.log('GPVI ส่งสัญญาณผ่าน FcRγ และ Syk ทำให้เปลี่ยนรูปร่าง แตก pseudopod และพร้อมปล่อยแกรนูล', 'good');
+        }
+      },
+      {
+        id: 'vaso', t: 'หดหลอดเลือด', cost: 1, sub: function (api) { return 'serotonin · dense ' + api.G.data.dense; },
+        check: function (api) {
+          if (api.P().state !== 'activated') return 'ต้อง Activated';
+          if (api.G.data.vasoTurns > 0) return 'กำลังหดอยู่';
+          if (api.G.data.dense < 1) return 'dense หมด';
+          return '';
+        },
+        run: function (api) {
+          var G = api.G;
+          G.data.dense -= 1;
+          G.data.vasoTurns = 3; G.stats.vaso += 1;
+          api.log('ปล่อย serotonin จาก dense granule และสร้าง TXA₂ กล้ามเนื้อเรียบของหลอดเลือดหดตัว เลือดออกลดลง 1 ต่อเทิร์น 3 เทิร์น', 'good');
+        }
+      },
+      {
+        id: 'adp', t: 'ปล่อย ADP', cost: 1, sub: function (api) { return 'dense ' + api.G.data.dense + '/3'; },
+        check: function (api) {
+          if (api.P().state !== 'activated') return 'ต้อง Activated';
+          if (api.G.data.dense < 1) return 'dense หมด';
+          return '';
+        },
+        run: function (api) {
+          var p = api.P(), G = api.G;
+          G.data.dense -= 1; G.stats.adp += 1;
+          G.fields.push({ type: 'adp', c: p.c, r: p.r, radius: 3, left: 2 });
+          api.log('ปล่อย ADP เรียกเกล็ดเลือดที่ลอยผ่านในรัศมี 3 ช่องให้มาเกาะผิวแผล ทำงาน 2 เทิร์น', '')
+        }
+      },
+      {
+        id: 'alpha', t: 'ปล่อย α', cost: 1, sub: function (api) { return 'α ' + api.G.data.alpha + '/2'; },
+        check: function (api) {
+          if (api.P().state !== 'activated') return 'ต้อง Activated';
+          if (api.G.data.alpha < 1) return 'α หมด';
+          if (!K.members(api).some(function (e) { return !e.stable; })) return 'ยังไม่มีเซลล์ที่ต้องเชื่อม';
+          return '';
+        },
+        run: function (api) {
+          var G = api.G;
+          G.data.alpha -= 1; G.data.alphaTurns = 2; G.stats.alpha += 1;
+          K.stabilize(api);
+          api.log('ปล่อย α-granule fibrinogen เชื่อมเกล็ดเลือดข้างเคียงผ่าน αIIbβ3 ก้อนอุดจึงปิดแผลได้จริง', 'good');
+        }
+      }
+    ],
+
+    endTurn: function (api) {
+      var G = api.G;
+      G.data.surfaceNow = 0; G.data.stackedNow = 0;
+      G.ents.forEach(function (e) { K.capture(api, e); });
+    },
+    onDriftStep: function (api, e) { return K.capture(api, e); },
+    spawn: function (api) {
+      if (!api.at(0, 3) && api.rnd() < 0.6) api.add('plt', 0, 3, { state: 'flow' });
+      if (!api.at(0, 1) && api.rnd() < 0.5) api.add('plt', 0, 1, { state: 'flow' });
+      if (!api.at(0, 2) && api.rnd() < 0.6) api.add('rbc', 0, 2, {});
+    },
+    afterDrift: function (api) {
+      var G = api.G;
+      if (G.data.alphaTurns > 0) { K.stabilize(api); G.data.alphaTurns -= 1; }
+      if (G.data.surfaceNow) api.log('ADP เรียกเกล็ดเลือดมาเกาะผิวแผลได้ ' + G.data.surfaceNow + ' เซลล์', 'good');
+      if (G.data.stackedNow) api.log('ผิวแผลเต็มแล้ว เกล็ดเลือดที่เรียกเพิ่มซ้อนเข้าไปในหลอดเลือด Thrombosis +' + G.data.stackedNow, 'bad');
+      G.fields.forEach(function (f) { f.left -= 1; });
+      G.fields = G.fields.filter(function (f) { return f.left > 0; });
+      var open = K.openLeaks(api);
+      var cut = G.data.vasoTurns > 0 ? 1 : 0;
+      if (G.data.vasoTurns > 0) G.data.vasoTurns -= 1;
+      var add = Math.max(0, open - cut) + (scurvy(api) ? 1 : 0);
+      G.bleed += add;
+      if (add) {
+        api.log('แผลเปิด ' + open + ' ช่อง' + (cut ? ' หลอดเลือดหดตัวช่วยลด 1' : '') +
+          (scurvy(api) ? ' ผนังเปราะเพิ่มอีก 1' : '') + ' Bleeding +' + add, '');
+      }
+    },
+    win: function (api) { return K.openLeaks(api) === 0; },
+    endLog: function (res) {
+      return res === 'win' ? 'ก้อนอุดเกล็ดเลือดปิดแผลหลอดเลือดฝอยได้ ผ่านด่าน 1'
+        : res === 'bleeding' ? 'เลือดซึมไม่หยุด แผลยังไม่ปิด' : 'ก้อนอุดโตเกินจนหลอดเลือดฝอยตัน';
+    },
+    coach: function (api) {
+      var G = api.G, p = api.P();
+      if (G.held) return 'แผลปิดครบแล้ว กดจบเทิร์นเพื่อดูว่าก้อนอยู่ตัว';
+      if (p.state === 'resting') {
+        if (K.aboveSurface(p)) return 'อยู่เหนือ collagen แล้ว กด ยึด collagen ได้เลย ที่แรงเฉือนต่ำไม่ต้องรอ vWF';
+        return 'เดินลงไปแถวชิดผนังล่าง แล้วเลื่อนไปอยู่เหนือช่อง collagen';
+      }
+      if (p.state === 'adhered') return 'ยึดติดแล้ว กด Activate เพื่อเปลี่ยนรูปร่างและเปิดคลังแกรนูล';
+      if (G.data.vasoTurns === 0 && G.stats.vaso === 0) return 'ลองหดหลอดเลือดก่อน เป็นกลไกแรกสุดที่ร่างกายใช้ลดเลือดออกในหลอดเลือดฝอย';
+      if (K.freeSurface(api) > 0 && !G.fields.length) return 'ปล่อย ADP เรียกเกล็ดเลือดที่ลอยผ่านมาปิดช่องแผลที่เหลือ';
+      if (K.members(api).some(function (e) { return !e.stable; }) && G.data.alpha > 0) return 'มีเกล็ดเลือดเกาะแล้วแต่ยังไม่เชื่อม ปล่อย α ให้ fibrinogen เชื่อมก้อน';
+      return 'รอให้เกล็ดเลือดที่ถูกเรียกมาถึง แล้วเชื่อมก้อนให้ครบทั้ง 3 ช่อง';
+    },
+
+    summary: {
+      title: function (res) {
+        return res === 'win' ? 'ห้ามเลือดหลอดเลือดฝอยได้' : res === 'bleeding' ? 'เลือดซึมจนแถบเต็ม' : 'หลอดเลือดฝอยอุดตัน';
+      },
+      lesson: function (res, api) {
+        if (res === 'win') {
+          return api.G.mode === 'scurvy'
+            ? 'แม้ collagen จะผิดปกติก็ยังปิดแผลได้ แต่ใช้เวลานานกว่าและเสียเลือดมากกว่า ภาพนี้ตรงกับผู้ป่วย scurvy ที่มีจุดเลือดออกรอบรูขุมขนและเหงือกบวมเลือดออก การรักษาคือให้วิตามินซี ไม่ใช่ให้เกล็ดเลือด'
+            : 'ที่แรงเฉือนต่ำ GPVI และ α2β1 จับ collagen ได้โดยตรง เมื่อรวมกับการหดหลอดเลือดและก้อนอุดที่เชื่อมด้วย fibrinogen เลือดจึงหยุด';
+        }
+        return res === 'bleeding'
+          ? 'เลือดซึมนานเกินไป ลองยึด collagen ให้เร็วขึ้น ใช้การหดหลอดเลือดตั้งแต่ต้น และเรียกเกล็ดเลือดมาปิดช่องที่เหลือ'
+          : 'เรียกเกล็ดเลือดมามากเกินกว่าที่แผลเล็ก ๆ ต้องการ ก้อนจึงซ้อนจนอุดหลอดเลือดฝอย';
+      },
+      stats: function (api) {
+        var G = api.G, s = G.stats;
+        return [
+          ['จำนวนเทิร์น', G.turn],
+          ['Bleeding สุดท้าย', G.bleed + ' / 18'],
+          ['Thrombosis สุดท้าย', G.thromb + ' / 8'],
+          ['ยึด collagen', s.adhereTurn ? 'เทิร์น ' + s.adhereTurn : 'ไม่ได้ยึด'],
+          ['หดหลอดเลือด', s.vaso + ' ครั้ง'],
+          ['เรียกเกล็ดเลือดมาช่วย', s.recruited + ' เซลล์'],
+          ['ซ้อนเกินผิวแผล', s.stacked + ' เซลล์'],
+          ['ปล่อย ADP / α', s.adp + ' / ' + s.alpha + ' ครั้ง']
+        ];
+      },
+      map: [
+        ['ที่นี่ยึด collagen ได้ทันที ต่างจากด่าน 2', 'ที่ shear rate ต่ำ (หลอดเลือดฝอยราว 100–500 s⁻¹) GPVI และ α2β1 จับ collagen ได้เองโดยไม่ต้องอาศัย vWF มาชะลอเซลล์ก่อน'],
+        ['หดหลอดเลือดแล้วเลือดออกลดลงทันที', 'vasoconstriction เป็นกลไกแรกของ hemostasis มาจาก myogenic reflex ร่วมกับ serotonin และ TXA₂ จากเกล็ดเลือด และ endothelin จาก endothelium'],
+        ['ก้อนอุดต้องเชื่อมด้วย fibrinogen', 'αIIbβ3 ที่ถูกกระตุ้นจับ fibrinogen เป็นสะพานระหว่างเกล็ดเลือด จึงกลายเป็นก้อนอุดที่ทนแรงดัน'],
+        ['โหมด scurvy: ผนังเปราะ เลือดซึมเพิ่ม', 'วิตามินซีเป็น cofactor ของ prolyl และ lysyl hydroxylase การขาดทำให้ collagen triple helix ไม่เสถียร ผนังหลอดเลือดและเนื้อเยื่อรอบข้างจึงเปราะ'],
+        ['เลือดออกที่นี่เป็นแบบซึมช้า', 'ความผิดปกติของ primary hemostasis ทำให้เลือดออกทันทีหลังบาดเจ็บแบบซึมจากผิวหนังและเยื่อบุ ต่างจากความผิดปกติของ coagulation factor ที่เลือดออกช้าและลึก']
+      ],
+      clinic: function () {
+        return '<ul><li><b>Scurvy:</b> จุดเลือดออกรอบรูขุมขน ขนม้วนงอ เหงือกบวมเลือดออก ปวดข้อจากเลือดออกใต้เยื่อหุ้มกระดูก ตรวจพบ platelet count และ coagulation ปกติ รักษาด้วยวิตามินซี</li>' +
+          '<li><b>แยกจากภาวะเกล็ดเลือดต่ำ:</b> petechiae จาก ITP จะมี platelet count ต่ำชัดเจน ส่วน scurvy และ vasculitis มีเกล็ดเลือดปกติ</li>' +
+          '<li><b>Bleeding time และ PFA-100:</b> ประเมิน primary hemostasis แต่ปัจจุบันใช้น้อยลงเพราะความไวต่ำ ส่วนใหญ่ใช้ประวัติเลือดออกร่วมกับการตรวจเฉพาะ</li></ul>';
+      },
+      quiz: [
+        {
+          stem: 'ในหลอดเลือดฝอยที่ shear rate ต่ำ receptor คู่ใดเพียงพอให้เกล็ดเลือดยึดผิวแผลได้โดยไม่ต้องอาศัย vWF',
+          opts: ['GPVI และ α2β1 กับ collagen', 'GPIbα กับ vWF', 'αIIbβ3 กับ fibrinogen', 'PAR1 กับ thrombin'], ans: 0,
+          why: 'ที่แรงเฉือนต่ำ เวลาที่เซลล์สัมผัสผิวนานพอให้ GPVI และ α2β1 จับ collagen ได้โดยตรง ส่วน GPIbα–vWF จำเป็นเมื่อ shear สูงเพราะต้องการพันธะที่เกิดเร็วมาก αIIbβ3–fibrinogen เป็นขั้น aggregation และ PAR1–thrombin เป็นขั้น amplification'
+        },
+        {
+          stem: 'กลไกใดเป็นกลไกแรกสุดที่ลดเลือดออกทันทีหลังหลอดเลือดฝอยฉีกขาด',
+          opts: ['การหดตัวของหลอดเลือด', 'การสร้าง fibrin', 'การกระตุ้น protein C', 'การสลายลิ่มเลือด'], ans: 0,
+          why: 'vasoconstriction เกิดทันทีจาก myogenic reflex และสารจากเกล็ดเลือดอย่าง serotonin กับ TXA₂ ตามด้วยก้อนอุดเกล็ดเลือด แล้วจึงเป็น fibrin ส่วน protein C และ fibrinolysis เป็นระบบจำกัดและสลายลิ่ม ไม่ใช่กลไกห้ามเลือด'
+        },
+        {
+          stem: 'ชายอายุ 46 ปี กินแต่อาหารแปรรูป มีจุดเลือดออกรอบรูขุมขน เหงือกบวมเลือดออก platelet count PT และ aPTT ปกติทั้งหมด ข้อใดน่าจะเป็นสาเหตุ',
+          opts: ['ขาดวิตามินซี', 'Immune thrombocytopenia', 'Hemophilia A', 'von Willebrand disease'], ans: 0,
+          why: 'ภาพจุดเลือดออกรอบรูขุมขนร่วมกับเหงือกอักเสบเลือดออก และการตรวจการแข็งตัวปกติทั้งหมด เข้าได้กับ scurvy ซึ่งความผิดปกติอยู่ที่ collagen ของผนังหลอดเลือด ไม่ใช่ที่เกล็ดเลือดหรือ coagulation factor'
+        }
+      ],
+      refs: 'ร่างเนื้อหาสำหรับอาจารย์ตรวจทาน ยังไม่ผ่านการรับรอง · ค่าในเกมปรับเพื่อการเล่น ไม่ใช่ค่าทางสรีรวิทยา · อ้างอิงหลัก: Williams Hematology ฉบับที่ 10 บท platelet adhesion; Hoffman Hematology ฉบับที่ 8 บท vascular function in hemostasis'
+    }
+  };
+})();
+(function () {
+  if (!window.THREE) {
+    document.getElementById('app').innerHTML =
+      '<div class="wrap"><div class="panel"><h2>โหลดไลบรารี 3D ไม่สำเร็จ</h2>' +
+      '<p>หน้านี้ต้องโหลด Three.js จาก CDN ถ้าเครือข่ายบล็อกอยู่ ให้ใช้เวอร์ชัน 2D แทน</p></div></div>';
+    return;
+  }
+  Thrombo.play(1);
+})();
+</script>
+</body>
+</html>

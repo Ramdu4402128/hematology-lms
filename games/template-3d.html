@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thrombocyte 3D ต้นแบบ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
+<style>
+{{STYLE}}
+{{STYLE3D}}
+</style>
+</head>
+<body>
+{{DEFS}}
+<div id="app"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.1/three.min.js"></script>
+<script>
+window.STAGES = {};
+window.THROMBO_NO_FLOW = true;
+{{PLUGKIT}}
+{{ENGINE}}
+{{RENDER3D}}
+{{STAGE}}
+(function () {
+  if (!window.THREE) {
+    document.getElementById('app').innerHTML =
+      '<div class="wrap"><div class="panel"><h2>โหลดไลบรารี 3D ไม่สำเร็จ</h2>' +
+      '<p>หน้านี้ต้องโหลด Three.js จาก CDN ถ้าเครือข่ายบล็อกอยู่ ให้ใช้เวอร์ชัน 2D แทน</p></div></div>';
+    return;
+  }
+  Thrombo.play(1);
+})();
+</script>
+</body>
+</html>

@@ -853,7 +853,7 @@ window.Thrombo = (function () {
     this.renderShell();
     this.buildBoard();
     this.render();
-    this.flow = startFlow(document.querySelector('.board'), {
+    this.flow = window.THROMBO_NO_FLOW ? null : startFlow(document.querySelector('.board'), {
       tint: st.flowTint || 0xFFB184,
       base: st.flowBase || 0.07,
       speed: function (y) { return st.speed[Math.round(y * (st.rows - 1))] || 0.6; }
@@ -1645,6 +1645,7 @@ window.Thrombo = (function () {
       });
     },
 
+    Game: Game,
     util: { el: el, cx: cx, cy: cy, hexDist: hexDist, esc: esc }
   };
   return API;
