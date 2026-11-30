@@ -8,7 +8,8 @@
   },
   "scripts": {
     "dev": "netlify dev",
-    "build": "tsc -p tsconfig.json --noEmit && vite build",
+    "build": "npm run build:games && tsc -p tsconfig.json --noEmit && vite build",
+    "build:games": "node scripts/build-games.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "db:migrate:local": "netlify database migrations apply",
