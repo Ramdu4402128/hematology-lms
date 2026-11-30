@@ -1114,9 +1114,38 @@ window.Thrombo = (function () {
       });
     },
 
+    // the cover comes first; Join leads on to the stage picker, or straight to a linked stage
+    cover: function (next) {
+      var src = window.ART && window.ART.cover;
+      if (!src) { next(); return; }
+      var ov = document.getElementById('cover');
+      if (!ov) ov = h('div', { id: 'cover', class: 'cover', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'coverTitle' }, document.body);
+      ov.innerHTML =
+        '<img class="cover-bg" src="' + src + '" alt="" aria-hidden="true">' +
+        '<img class="cover-art" src="' + src + '" alt="">' +
+        '<h1 class="sr" id="coverTitle">Cutie and Clottie — เกล็ดเลือดตัวน้อยออกปฏิบัติภารกิจห้ามเลือด</h1>' +
+        '<div class="cover-cta">' +
+        '<button class="join" id="btnJoin" type="button" aria-describedby="coverNote">' +
+        '<span class="j1">JOIN</span><span class="j2">เข้าร่วมภารกิจ</span></button>' +
+        '<p class="cover-note" id="coverNote">เกมฝึก hemostasis 6 ด่าน · เนื้อหาเป็นร่างรออาจารย์ตรวจทาน</p>' +
+        '</div>';
+      ov.hidden = false;
+      document.documentElement.classList.add('cover-open');
+      var btn = ov.querySelector('#btnJoin');
+      btn.addEventListener('click', function () {
+        ov.hidden = true;
+        ov.innerHTML = '';
+        document.documentElement.classList.remove('cover-open');
+        next();
+      });
+      setTimeout(function () { btn.focus(); }, 60);
+    },
+
     boot: function () {
-      var m = /^#stage-(\d+)$/.exec(location.hash || '');
-      if (m && window.STAGES[+m[1]]) API.play(+m[1]); else API.hub();
+      API.cover(function () {
+        var m = /^#stage-(\d+)$/.exec(location.hash || '');
+        if (m && window.STAGES[+m[1]]) API.play(+m[1]); else API.hub();
+      });
       window.addEventListener('hashchange', function () {
         var mm = /^#stage-(\d+)$/.exec(location.hash || '');
         if (mm && window.STAGES[+mm[1]] && (!API.current || API.current.stage.id !== +mm[1])) API.play(+mm[1]);

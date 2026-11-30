@@ -147,6 +147,9 @@ describe("thrombocyte stages", () => {
     for (const k of Object.keys(stages)) expect(html).toContain(`window.STAGES[${k}]`);
     expect(html).toContain("น้องเกล็ดน้อย");
     expect(html).toContain("Thrombo.boot()");
+    // the cover artwork and its Join button come before the stage picker
+    expect(html).toMatch(/window\.ART = \{[^]*"cover":"data:image\/webp;base64,/);
+    expect(html).toContain('id="btnJoin"');
     // the CDN script must stay pinned to an exact version
     expect(html).toMatch(/cdnjs\.cloudflare\.com\/ajax\/libs\/pixi\.js\/\d+\.\d+\.\d+\/pixi\.min\.js/);
   });
