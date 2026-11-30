@@ -115,3 +115,17 @@ scripts/local-server.ts               ← เซิร์ฟเวอร์ loca
 - **ยืนยันอีเมลตอนสมัคร / ลืมรหัสผ่านด้วยตนเอง** — ต้องมีบริการส่งอีเมล (เช่น Resend, SES)
 - **โหมด summative** (secure pool, จับเวลา, standard setting), ภาพประกอบโจทย์ (smear/marrow) พร้อมขั้นตอน de-identify, flashcards และห้องแล็บจำลองจาก mock
 - **แชร์ข้อสอบเข้าคลังกลาง** ระหว่างสถาบัน
+
+## เกม Thrombocyte
+
+เกมฝึก hemostasis แบบเทิร์น 6 ด่าน เล่นในเบราว์เซอร์ ไฟล์เดียว ไม่ต้องล็อกอิน
+
+- **ซอร์ส:** `games/shared` (เอนจิน, สไตล์, สไปรต์) และ `games/stages/stageN.js` (กติกา เนื้อหา และข้อสอบของแต่ละด่าน)
+- **สร้างไฟล์เกม:** `npm run build:games` → `public/games/thrombocyte.html` (รวมอยู่ใน `npm run build` แล้ว) ห้ามแก้ไฟล์ผลลัพธ์โดยตรง
+- **เข้าถึงจากแอป:** แท็บ "เกมฝึก" ในส่วนของผู้เรียน ลิงก์ไปยัง `/games/thrombocyte.html#stage-N`
+- **ทดสอบ:** `tests/games.test.ts` ตรวจสัญญาของทุกด่าน (terrain, actions, quiz, summary) และ `tests/gametab.test.tsx` ตรวจลิงก์ในแอป
+- **ต้นแบบ 3D:** `public/games/thrombocyte-3d.html` (ด่าน 1 เท่านั้น) สร้างจาก `games/shared/render3d.js` เก็บไว้เป็นงานทดลอง เวอร์ชันที่ใช้จริงคือ 2D
+
+การเพิ่มด่านใหม่: เขียน `games/stages/stageN.js` ให้ลงทะเบียนตัวเองใน `window.STAGES[N]` ตามรูปแบบของด่านที่มีอยู่ แล้วเพิ่มหมายเลขใน `scripts/build-games.mjs`
+
+เนื้อหาการแพทย์ทั้งหมดในเกมเป็นร่างที่รออาจารย์ตรวจทาน

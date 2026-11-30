@@ -15,7 +15,7 @@ interface Summary {
   leaderboard: { optedIn: boolean; cohortName?: string | null; windowDays?: number; participants?: number; entries?: { rank: number; name: string; activeDays: number; answered: number; isMe: boolean }[] };
 }
 
-type LTab = "practice" | "notes" | "notebook" | "progress" | "history" | "account";
+type LTab = "practice" | "notes" | "notebook" | "game" | "progress" | "history" | "account";
 
 export function LearnerApp({ me, setMe }: { me: MeX; setMe: (m: MeX) => void }) {
   const [tab, setTab] = useState<LTab>("practice");
@@ -30,6 +30,7 @@ export function LearnerApp({ me, setMe }: { me: MeX; setMe: (m: MeX) => void }) 
         { id: "practice", label: "ฝึกทำข้อสอบ" },
         { id: "notes", label: "สรุปเนื้อหา" },
         { id: "notebook", label: <>สมุดทบทวน{plus && due > 0 && <span className="count">{due}</span>}</> },
+        { id: "game", label: "เกมฝึก" },
         { id: "progress", label: "ความก้าวหน้า" },
         { id: "history", label: "ข้อที่ทำแล้ว" },
         { id: "account", label: <>สมาชิก {summary.data && <PlusBadge plus={plus} />}</> },
@@ -37,6 +38,7 @@ export function LearnerApp({ me, setMe }: { me: MeX; setMe: (m: MeX) => void }) 
       {tab === "practice" && <Practice summary={summary.data} onAnswered={summary.reload} onOpenNote={openNote} />}
       {tab === "notes" && <NotesLibrary openId={noteId} setOpenId={setNoteId} onUpgrade={() => setTab("account")} />}
       {tab === "notebook" && <Notebook onUpgrade={() => setTab("account")} onChanged={summary.reload} renderPractice={(onDone) => <Practice summary={summary.data} onAnswered={() => { summary.reload(); onDone(); }} onOpenNote={openNote} mode="notebook" />} />}
+      {tab === "game" && <GameTab />}
       {tab === "progress" && (summary.data ? <Progress s={summary.data} onUpgrade={() => setTab("account")} /> : <Loading error={summary.error} />)}
       {tab === "history" && <History />}
       {tab === "account" && (
@@ -47,6 +49,56 @@ export function LearnerApp({ me, setMe }: { me: MeX; setMe: (m: MeX) => void }) 
       )}
       <Disclaimer />
     </>
+  );
+}
+
+const GAME_STAGES = [
+  { id: 1, place: "หลอดเลือดฝอยผิวหนัง", shear: "แรงเฉือนต่ำ", learn: "ยึด collagen ตรง ๆ ด้วย GPVI และ α2β1 และบทบาทของการหดหลอดเลือด", patient: "ขาดวิตามินซี" },
+  { id: 2, place: "แขนงหลอดเลือดแดงเล็ก", shear: "แรงเฉือนสูง", learn: "จับ vWF ด้วย GPIb แล้วกลิ้งตามสาย ก่อนยึด collagen ให้แน่น", patient: null },
+  { id: 3, place: "เบ้าฟันหลังถอนฟัน", shear: "แรงเฉือนปานกลาง", learn: "ปล่อยแกรนูล ADP และ TXA₂ เรียกเกล็ดเลือดเป็นลูกโซ่", patient: "δ-storage pool disease" },
+  { id: 4, place: "หลอดเลือดเยื่อบุจมูก", shear: "แรงเฉือนปานกลาง", learn: "เปิด αIIbβ3 แบบ inside-out แล้วเชื่อมด้วย fibrinogen", patient: "Glanzmann thrombasthenia" },
+  { id: 5, place: "หลอดเลือดดำในข้อเข่า", shear: "แรงเฉือนต่ำ", learn: "cell-based model: initiation, amplification, propagation จนได้ fibrin", patient: "Hemophilia A" },
+  { id: 6, place: "หลอดเลือดทั่วร่างขณะติดเชื้อรุนแรง", shear: "แรงเฉือนผสม", learn: "สมดุลสุดท้าย: ปิดแผลจริงขณะที่ต้องหยุดการแข็งตัวทั่วร่างและรักษาต้นเหตุ", patient: null },
+];
+
+export function GameTab() {
+  return (
+    <div className="stack">
+      <section className="panel stack" aria-labelledby="gh">
+        <h2 id="gh" style={{ margin: 0, fontSize: 18 }}>Thrombocyte — เส้นทางเกล็ดเลือด</h2>
+        <p style={{ margin: 0, maxWidth: "68ch", lineHeight: 1.7 }}>
+          เกมฝึกแบบเทิร์นบนกระดานภาพตัดหลอดเลือด ผู้เล่นเป็นเกล็ดเลือดหนึ่งเซลล์ที่ต้องปิดแผลให้ได้
+          โดยไม่ทำให้หลอดเลือดอุดตัน แต่ละด่านสอนหนึ่งขั้นของ hemostasis และจบด้วยหน้าสรุปพร้อมข้อทบทวน
+          เปิดในแท็บใหม่ เล่นได้ทั้งบนคอมพิวเตอร์และมือถือ
+        </p>
+        <p style={{ margin: 0 }}>
+          <a className="btn" href="/games/thrombocyte.html" target="_blank" rel="noopener noreferrer">เปิดเกม</a>
+        </p>
+      </section>
+      <section className="panel stack" aria-labelledby="gsh">
+        <h3 id="gsh" style={{ margin: 0, fontSize: 16 }}>เลือกด่าน</h3>
+        <div className="tbl-wrap">
+          <table className="tbl">
+            <thead><tr><th>ด่าน</th><th>สถานที่</th><th>สิ่งที่สอน</th><th>โหมดผู้ป่วย</th><th /></tr></thead>
+            <tbody>
+              {GAME_STAGES.map((g) => (
+                <tr key={g.id}>
+                  <td className="mono">{g.id}</td>
+                  <td>{g.place}<div className="muted" style={{ fontSize: 12 }}>{g.shear}</div></td>
+                  <td style={{ maxWidth: 360 }}>{g.learn}</td>
+                  <td>{g.patient ?? <span className="muted">—</span>}</td>
+                  <td><a className="btn ghost small" href={`/games/thrombocyte.html#stage-${g.id}`} target="_blank" rel="noopener noreferrer">เล่นด่านนี้</a></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="muted" style={{ margin: 0, fontSize: 13, lineHeight: 1.7 }}>
+          เนื้อหาในเกมเป็นร่างที่รออาจารย์ตรวจทาน ค่าตัวเลขในเกมปรับเพื่อการเล่น ไม่ใช่ค่าทางสรีรวิทยา
+          และความคืบหน้าของเกมเก็บไว้ในเบราว์เซอร์เครื่องที่เล่นเท่านั้น ไม่ได้นับรวมในความก้าวหน้าของบัญชี
+        </p>
+      </section>
+    </div>
   );
 }
 

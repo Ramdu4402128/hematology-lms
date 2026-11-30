@@ -147,6 +147,7 @@ window.Thrombo = (function () {
   }
 
   /* ---------------- progress ---------------- */
+  var FIELD_SEQ = 0;
   var ICONS = {
     tether: 'ic-hook', collagen: 'ic-fiber', adhere: 'ic-fiber', activate: 'ic-bolt',
     adp: 'ic-granule', txa: 'ic-txa', alpha: 'ic-alpha', vaso: 'ic-vessel', tnx: 'ic-pill',
@@ -661,11 +662,24 @@ window.Thrombo = (function () {
         if (!t) t = el('text', { x: cx(c), y: cy(c, r) + 3.5 }, g);
         t.textContent = label;
       } else if (t) t.remove();
+      this.labels = this.labels || {};
+      if (this.labels[key] !== undefined && this.labels[key] !== label) {
+        g.classList.add('pop');
+        (function (node) { setTimeout(function () { node.classList.remove('pop'); }, 620); })(g);
+      }
+      this.labels[key] = label;
     }
     this.gFx.innerHTML = '';
     var self = this;
+    this.seenFields = this.seenFields || {};
     (this.G.fields || []).forEach(function (f) {
-      el('circle', { class: 'field ' + f.type, cx: cx(f.c), cy: cy(f.c, f.r), r: (f.radius + 0.45) * HH }, self.gFx);
+      if (!f.uid) f.uid = 'f' + (++FIELD_SEQ);
+      var fresh = !self.seenFields[f.uid];
+      self.seenFields[f.uid] = 1;
+      el('circle', {
+        class: 'field ' + f.type + (fresh ? ' born' : ''),
+        cx: cx(f.c), cy: cy(f.c, f.r), r: (f.radius + 0.45) * HH
+      }, self.gFx);
     });
     if (st.fx) st.fx(api, this.gFx, { cx: cx, cy: cy, el: el, S: S, HH: HH });
   };

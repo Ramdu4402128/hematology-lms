@@ -58,6 +58,16 @@ window.STAGES[6] = (function () {
       note: 'ด่านนี้ไม่มีลำดับตายตัว ต้องเลือกลำดับความสำคัญเอง เหมือนการดูแลผู้ป่วย DIC จริง'
     },
 
+    scene: function (api, g, u) {
+      var germs = u.el('g', { opacity: '0.75' }, g);
+      for (var i = 0; i < 16; i++) {
+        var x = 20 + (i * 137) % (u.W - 40);
+        var y = u.cy(0, 1) + ((i * 73) % Math.max(1, u.HH * 3.2));
+        var rod = u.el('g', { transform: 'translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ') rotate(' + ((i * 37) % 180) + ')' }, germs);
+        u.el('rect', { x: -5, y: -2, width: 10, height: 4, rx: 2, fill: '#7FE3A0', opacity: 0.55 }, rod);
+      }
+    },
+
     setup: function (api) {
       var G = api.G;
       G.data = { fg: 12, plt: 12, sealed: [], abxTurn: 0, hepTurns: 0, give: 2, tpa: 2, spawnAcc: 0 };

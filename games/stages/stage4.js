@@ -60,6 +60,25 @@ window.STAGES[4] = (function () {
       note: 'ในโหมด Glanzmann จะเปิด αIIbβ3 ไม่ได้เลย ต้องใช้การรักษาแทน ลองสังเกตว่าเกล็ดเลือดยังเกาะผนังได้ตามปกติ ปัญหาอยู่ที่ขั้นเชื่อมเท่านั้น'
     },
 
+    scene: function (api, g, u) {
+      // ciliated nasal mucosa: the hairs and the mucus sheen on the inner surface
+      var band = u.cy(0, 0) + u.HH * 0.5;
+      var muc = u.el('g', {}, g);
+      u.el('rect', { x: 0, y: band - 6, width: u.W, height: 8, fill: '#9FD8D0', opacity: 0.22 }, muc);
+      for (var i = 0; i < 46; i++) {
+        var x = 5 + i * (u.W / 46), wob = Math.sin(i * 0.7) * 3;
+        u.el('path', {
+          d: 'M' + x + ' ' + band + ' q ' + wob + ' -7 ' + (wob * 1.4) + ' -13', fill: 'none',
+          stroke: '#CFF0E8', 'stroke-width': 1.2, opacity: 0.5, 'stroke-linecap': 'round'
+        }, muc);
+      }
+      for (var j = 0; j < 7; j++) {
+        u.el('ellipse', {
+          cx: 30 + j * (u.W / 7), cy: band - 10, rx: 13, ry: 5,
+          fill: '#CFF0E8', opacity: 0.14
+        }, muc);
+      }
+    },
     setup: function (api) {
       var G = api.G;
       G.data = { integrin: false, fib: 3, tnx: 1, tnxTurns: 0, washed: 0, transfuse: 1 };

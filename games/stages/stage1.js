@@ -50,6 +50,32 @@ window.STAGES[1] = (function () {
       note: 'ด่านนี้เป็นด่านแรก กฎจึงผ่อนกว่าด่านอื่น ลองสังเกตว่าการยึด collagen ที่นี่ง่ายกว่าในด่าน 2 ซึ่งแรงเฉือนสูง'
     },
 
+    scene: function (api, g, u) {
+      // the dermis the capillary runs through, and the cut that opened it
+      var band = u.cy(0, 0) + u.HH * 0.5;
+      var derm = u.el('g', { opacity: '0.5' }, g);
+      for (var i = 0; i < 30; i++) {
+        var x = 6 + i * (u.W / 30), y = 4 + (i % 3) * 9;
+        u.el('path', {
+          d: 'M' + x + ' ' + y + ' q 9 5 18 0', fill: 'none',
+          stroke: '#E6B49A', 'stroke-width': 1.3, opacity: 0.5
+        }, derm);
+      }
+      var cx0 = u.cx(LEAK[0]) - 12, cx1 = u.cx(LEAK[LEAK.length - 1]) + 12;
+      var cut = u.el('g', {}, g);
+      u.el('path', {
+        d: 'M' + cx0 + ' -2 L' + (cx0 + 16) + ' ' + band + ' L' + (cx1 - 16) + ' ' + band + ' L' + cx1 + ' -2 Z',
+        fill: '#140508', opacity: 0.85
+      }, cut);
+      u.el('path', {
+        d: 'M' + (cx0 + 7) + ' 0 L' + (cx0 + 21) + ' ' + band, fill: 'none',
+        stroke: '#E8763A', 'stroke-width': 2.2, opacity: 0.75
+      }, cut);
+      u.el('path', {
+        d: 'M' + (cx1 - 7) + ' 0 L' + (cx1 - 21) + ' ' + band, fill: 'none',
+        stroke: '#E8763A', 'stroke-width': 2.2, opacity: 0.75
+      }, cut);
+    },
     setup: function (api) {
       var G = api.G;
       G.data = { dense: 3, alpha: 2, vaso: 0, vasoTurns: 0, alphaTurns: 0, surfaceNow: 0, stackedNow: 0 };

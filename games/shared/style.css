@@ -160,6 +160,18 @@ canvas.flowfx { position: absolute; inset: 0; width: 100%; height: 100%; pointer
 .prof text { fill: var(--fg-3); font-size: 9px; font-family: var(--font-body); }
 .prof .curve { fill: none; stroke: var(--line-2); stroke-width: 1; stroke-dasharray: 2 2; }
 
+/* feedback: a new signal ring pushes out once, a tile flashes when it changes */
+.field.born { animation: fieldBorn .5s ease-out; }
+@keyframes fieldBorn {
+  0% { opacity: 0; stroke-width: 5; stroke-dasharray: 2 10; }
+  60% { opacity: 1; }
+  100% { stroke-width: 1.5; stroke-dasharray: 5 4; }
+}
+.cell.pop polygon { animation: tilePop .6s ease-out; }
+.cell.pop text { transform-box: fill-box; transform-origin: center; animation: labelPop .6s cubic-bezier(.2,1.5,.4,1); }
+@keyframes tilePop { 0% { filter: brightness(2.4); } 100% { filter: none; } }
+@keyframes labelPop { 0% { transform: scale(1.6); } 60% { transform: scale(0.95); } 100% { transform: scale(1); } }
+
 /* signal fields */
 .field { fill: none; stroke-width: 1.5; stroke-dasharray: 5 4; pointer-events: none; }
 .field.adp { stroke: var(--gold); fill: rgba(242, 184, 75, 0.05); }
@@ -344,4 +356,5 @@ canvas.flowfx { position: absolute; inset: 0; width: 100%; height: 100%; pointer
   .bar.hit { animation: none !important; }
   .tok.walking .bob { animation: none !important; }
   .vwf-strand, .fibrin-mesh line { animation: none !important; }
+  .field.born, .cell.pop polygon, .cell.pop text { animation: none !important; }
 }

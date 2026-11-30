@@ -49,6 +49,25 @@ window.STAGES[3] = (function () {
       note: 'ในโหมด δ-storage pool disease จะไม่มี ADP ให้ปล่อย ลองดูว่าการขาดเพียงแกรนูลชนิดเดียวทำให้ห้ามเลือดยากขึ้นแค่ไหน'
     },
 
+    scene: function (api, g, u) {
+      // the tooth that has just come out, sitting in the gum above the socket
+      var midX = u.cx(LEAK[Math.floor(LEAK.length / 2)]);
+      var tooth = u.el('g', { opacity: '0.92', transform: 'translate(' + midX.toFixed(1) + ',4)' }, g);
+      u.el('path', {
+        d: 'M-19 0 h38 q3 13 -6 22 q-4 4 -6 11 q-2 7 -7 7 q-5 0 -7 -7 q-2 -7 -6 -11 q-9 -9 -6 -22 z',
+        fill: '#F2E9D8', stroke: '#C2AE8C', 'stroke-width': 1.4, 'stroke-linejoin': 'round'
+      }, tooth);
+      u.el('path', { d: 'M-9 5 q4 8 1 16', fill: 'none', stroke: '#D8C9AE', 'stroke-width': 1.8 }, tooth);
+      u.el('path', { d: 'M8 5 q-3 8 0 16', fill: 'none', stroke: '#D8C9AE', 'stroke-width': 1.8 }, tooth);
+      var blood = u.el('g', { opacity: '0.6' }, g);
+      for (var i = 0; i < 3; i++) {
+        var x = midX - 14 + i * 14;
+        u.el('path', {
+          d: 'M' + x + ' 30 q 3 10 0 18', fill: 'none',
+          stroke: '#C2501A', 'stroke-width': 2, 'stroke-linecap': 'round'
+        }, blood);
+      }
+    },
     setup: function (api) {
       var G = api.G;
       G.data = {
