@@ -147,6 +147,19 @@ window.Thrombo = (function () {
   }
 
   /* ---------------- progress ---------------- */
+  var ICONS = {
+    tether: 'ic-hook', collagen: 'ic-fiber', adhere: 'ic-fiber', activate: 'ic-bolt',
+    adp: 'ic-granule', txa: 'ic-txa', alpha: 'ic-alpha', vaso: 'ic-vessel', tnx: 'ic-pill',
+    integrin: 'ic-clamp', bridge: 'ic-bridge', transfuse: 'ic-bag',
+    tf: 'ic-spark', join: 'ic-join', amp: 'ic-wave', ps: 'ic-flip', treat: 'ic-syringe',
+    tenase: 'ic-gear', pro: 'ic-gear2', fxiii: 'ic-knot', shut: 'ic-shield',
+    abx: 'ic-pill', seal: 'ic-patch', hep: 'ic-shield', tpa: 'ic-scissor', give: 'ic-bag'
+  };
+  function icon(id) { return ICONS[id] || 'ic-step'; }
+  function logo(cls) {
+    return '<div class="logo ' + (cls || '') + '"><span class="l1">THROMBO</span><span class="l2">CYTE</span></div>';
+  }
+
   var PROGRESS_KEY = 'thrombocyte.cleared.v1';
   function cleared() {
     try { return JSON.parse(localStorage.getItem(PROGRESS_KEY) || '[]'); } catch (e) { return []; }
@@ -320,16 +333,16 @@ window.Thrombo = (function () {
       '<span class="chip">' + esc(st.shear) + '</span>' +
       (st.phases ? '<span class="chip phase" id="phase"></span>' : '') +
       '</div>' +
-      '<div class="top-r"><span>เทิร์น <b id="turn">1</b></span>' +
+      '<div class="top-r"><span class="turn-badge"><i>เทิร์น</i><b id="turn">1</b></span>' +
       '<button class="btn-ghost" id="btnHelp" type="button">วิธีเล่น</button>' +
       '<button class="btn-ghost" id="btnRestart" type="button">เริ่มด่านใหม่</button>' +
       '<button class="btn-ghost" id="btnHub" type="button">เลือกด่าน</button></div>' +
       '</header>' +
       '<main class="layout">' +
       '<section class="panel a-balance" aria-labelledby="balH"><h2 id="balH">สมดุล</h2>' +
-      '<div class="bar-row"><div class="bar-head"><span style="color:var(--bleed)">Bleeding</span><span class="n" id="bNum"></span></div>' +
+      '<div class="bar-row"><div class="bar-head"><span class="mname bleed">Bleeding</span><span class="n" id="bNum"></span></div>' +
       '<div class="bar b" role="meter" aria-label="Bleeding" aria-valuemin="0" aria-valuemax="' + st.maxB + '" id="bMeter"><i id="bBar"></i></div></div>' +
-      '<div class="bar-row"><div class="bar-head"><span style="color:var(--thromb)">Thrombosis</span><span class="n" id="tNum"></span></div>' +
+      '<div class="bar-row"><div class="bar-head"><span class="mname thromb">Thrombosis</span><span class="n" id="tNum"></span></div>' +
       '<div class="bar t" role="meter" aria-label="Thrombosis" aria-valuemin="0" aria-valuemax="' + st.maxT + '" id="tMeter"><i id="tBar"></i></div></div>' +
       '<div class="bal-note" id="balNote"></div>' +
       '<div class="mission"><b>ภารกิจ</b> ' + esc(st.mission) + '</div></section>' +
@@ -377,6 +390,21 @@ window.Thrombo = (function () {
       if (!b || b.disabled) return;
       if (b.id === 'btnEnd') self.endTurn(); else self.doAction(b.getAttribute('data-act'));
     });
+    this.keyHandler = function (ev) {
+      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      var t = ev.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+      if (document.getElementById('intro') && !document.getElementById('intro').hidden) return;
+      var sum = document.getElementById('summary');
+      if (sum && !sum.hidden) return;
+      var k = ev.key.toLowerCase();
+      if (k === 'e' || k === 'enter') {
+        if (t && t.closest && t.closest('.cell')) return;
+        ev.preventDefault(); self.endTurn(); return;
+      }
+      if (self.hotkeys && self.hotkeys[k]) { ev.preventDefault(); self.doAction(self.hotkeys[k]); }
+    };
+    document.addEventListener('keydown', this.keyHandler);
     document.getElementById('btnRestart').addEventListener('click', function () { Thrombo.play(self.stage.id, self.mode); });
     document.getElementById('btnHub').addEventListener('click', function () { Thrombo.hub(); });
     document.getElementById('btnHelp').addEventListener('click', function () { Thrombo.intro(self.stage, self.mode, true); });
@@ -644,7 +672,7 @@ window.Thrombo = (function () {
 
   /* ---------------- panels ---------------- */
   Game.prototype.renderPanels = function () {
-    var st = this.stage, G = this.G, api = this.api, p = this.player();
+    var st = this.stage, G = this.G, api = this.api, p = this.player(), self = this;
     document.getElementById('turn').textContent = G.turn;
     if (st.phases) document.getElementById('phase').textContent = st.phases(api);
     document.getElementById('modeSub').textContent = st.modeLabel ? st.modeLabel(G.mode) : 'เกล็ดเลือด 1 เซลล์';
@@ -660,6 +688,15 @@ window.Thrombo = (function () {
     document.getElementById('tNum').textContent = G.thromb + ' / ' + st.maxT;
     document.getElementById('bBar').style.width = Math.min(100, G.bleed / st.maxB * 100) + '%';
     document.getElementById('tBar').style.width = Math.min(100, G.thromb / st.maxT * 100) + '%';
+    [['bMeter', 'lastB', G.bleed], ['tMeter', 'lastT', G.thromb]].forEach(function (m) {
+      var elm = document.getElementById(m[0]);
+      if (self[m[1]] != null && m[2] > self[m[1]] && elm) {
+        elm.classList.remove('hit');
+        void elm.offsetWidth;
+        elm.classList.add('hit');
+      }
+      self[m[1]] = m[2];
+    });
     document.getElementById('bMeter').setAttribute('aria-valuenow', G.bleed);
     document.getElementById('tMeter').setAttribute('aria-valuenow', G.thromb);
     document.getElementById('balNote').textContent = st.balanceNote ? st.balanceNote(api) : '';
@@ -676,17 +713,25 @@ window.Thrombo = (function () {
       return '<section class="panel"><h2>' + esc(sec.h) + '</h2>' + sec.html + '</section>';
     }).join('');
 
-    var html = '';
+    var html = '', slot = 0;
+    this.hotkeys = {};
     (st.actions || []).forEach(function (a) {
       if (a.hidden && a.hidden(api)) return;
       var why = G.over ? 'จบด่านแล้ว' : (G.busy ? 'กำลังเดิน' : a.check(api));
       if (!why && G.ap < a.cost) why = 'AP ไม่พอ';
       var sub = typeof a.sub === 'function' ? a.sub(api) : a.sub;
       var trap = a.trap && a.trap(api);
+      slot += 1;
+      self.hotkeys[String(slot)] = a.id;
       html += '<button type="button" class="act' + (why || trap ? '' : ' ready') + '" data-act="' + a.id + '"' + (why ? ' disabled' : '') + '>' +
-        '<span class="t">' + a.t + '</span><span class="s">' + a.cost + ' AP · ' + esc(why || sub || '') + '</span></button>';
+        '<span class="key">' + slot + '</span>' +
+        '<span class="cost">' + a.cost + ' AP</span>' +
+        '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#' + icon(a.id) + '"/></svg>' +
+        '<span class="t">' + a.t + '</span><span class="s">' + esc(why || sub || '') + '</span></button>';
     });
     html += '<button type="button" class="act end" id="btnEnd"' + (G.over || G.busy ? ' disabled' : '') + '>' +
+      '<span class="key dark">E</span>' +
+      '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-end"/></svg>' +
       '<span class="t">จบเทิร์น</span><span class="s">กระแสเลือดไหล</span></button>';
     document.getElementById('actions').innerHTML = html;
 
@@ -802,6 +847,9 @@ window.Thrombo = (function () {
     },
 
     hub: function () {
+      if (API.current && API.current.keyHandler) document.removeEventListener('keydown', API.current.keyHandler);
+      if (API.current && API.current.flow) API.current.flow.stop();
+      API.current = null;
       closeOverlay('intro'); closeOverlay('summary');
       var done = cleared();
       var cards = API.stages().map(function (s) {
@@ -813,11 +861,12 @@ window.Thrombo = (function () {
       }).join('');
       document.getElementById('app').innerHTML =
         '<div class="wrap hub">' +
-        '<div class="hub-hero"><svg width="96" height="108" aria-hidden="true"><use href="#kled"/></svg>' +
-        '<div><div class="eyebrow">THROMBOCYTE</div><h1>เส้นทางเกล็ดเลือด</h1>' +
+        '<div class="hub-hero"><svg width="112" height="126" aria-hidden="true" class="hero-kled"><use href="#kled"/></svg>' +
+        '<div>' + logo('big') + '<h1>เส้นทางเกล็ดเลือด</h1>' +
         '<p class="lede">เล่นเป็นน้องเกล็ดน้อย เกล็ดเลือดหนึ่งเซลล์ที่ต้องปิดแผลให้ได้โดยไม่ทำให้หลอดเลือดอุดตัน ' +
         'แต่ละด่านสอนหนึ่งขั้นของ hemostasis เลือกด่านที่ต้องการได้เลย</p></div></div>' +
         '<div class="stages">' + cards + '</div>' +
+        '<div class="hub-prog">ผ่านแล้ว <b>' + done.length + ' / ' + API.stages().length + '</b> ด่าน · กดเลข 1-9 เพื่อใช้แอ็กชัน และกด E เพื่อจบเทิร์นได้เมื่ออยู่ในด่าน</div>' +
         '<div class="hub-note">ร่างสื่อการสอนสำหรับอาจารย์ตรวจทาน ยังไม่ผ่านการรับรอง · ค่าตัวเลขในเกมปรับเพื่อการเล่น ไม่ใช่ค่าทางสรีรวิทยา · ' +
         'ความคืบหน้าเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น</div></div>';
       document.querySelector('.stages').addEventListener('click', function (ev) {
@@ -831,7 +880,7 @@ window.Thrombo = (function () {
       var modes = stage.modes || [];
       var html =
         '<div class="intro-hero"><svg width="84" height="94" aria-hidden="true"><use href="#kled"/></svg>' +
-        '<div><div class="eyebrow">THROMBOCYTE · ด่าน ' + stage.id + '</div><h1>' + esc(stage.place) + '</h1>' +
+        '<div>' + logo('small') + '<div class="eyebrow">ด่าน ' + stage.id + '</div><h1>' + esc(stage.place) + '</h1>' +
         '<div style="color:var(--fg-2)">' + esc(stage.shear) + ' · ' + esc(stage.learn) + '</div></div></div>' +
         '<p>' + stage.intro.lead + '</p>' +
         '<h2>ลำดับที่ต้องทำ</h2><ol>' + stage.intro.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>' +
@@ -868,6 +917,7 @@ window.Thrombo = (function () {
     play: function (id, mode) {
       var stage = window.STAGES[id];
       if (!stage) { API.hub(); return; }
+      if (API.current && API.current.keyHandler) document.removeEventListener('keydown', API.current.keyHandler);
       if (API.current && API.current.flow) API.current.flow.stop();
       API.current = null;
       document.getElementById('app').innerHTML = '';
@@ -878,6 +928,7 @@ window.Thrombo = (function () {
     },
 
     start: function (stage, mode) {
+      if (API.current && API.current.keyHandler) document.removeEventListener('keydown', API.current.keyHandler);
       if (API.current && API.current.flow) API.current.flow.stop();
       API.current = new Game(stage, mode);
       window.__T = API.current;

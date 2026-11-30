@@ -69,8 +69,29 @@ button:disabled { cursor: not-allowed; }
 .chip.phase { background: var(--gold-soft); border-color: var(--gold); }
 .top-r { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; color: var(--fg-2); }
 .top-r b { color: var(--fg); font-variant-numeric: tabular-nums; }
-.btn-ghost { background: none; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; min-height: 40px; font-size: 13px; }
-.btn-ghost:hover { border-color: var(--line-2); }
+.btn-ghost {
+  background: linear-gradient(180deg, #2E1C20, #221316); border: 2px solid #120A0C; border-radius: 10px;
+  padding: 6px 12px; min-height: 40px; font-size: 13px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 2px 0 #0C0607;
+}
+.btn-ghost:hover { border-color: var(--line-2); filter: brightness(1.12); }
+.btn-ghost:active { transform: translateY(2px); box-shadow: none; }
+.turn-badge {
+  display: inline-flex; align-items: center; gap: 7px; padding: 4px 12px 4px 10px; border-radius: 999px;
+  background: linear-gradient(180deg, #33201F, #1E1214); border: 2px solid #120A0C;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+}
+.turn-badge i { font-style: normal; font-size: 11px; color: var(--fg-2); letter-spacing: .04em; }
+.turn-badge b { font-family: var(--font-display); font-weight: 700; font-size: 18px; color: var(--gold); font-variant-numeric: tabular-nums; }
+.logo { font-family: var(--font-display); font-weight: 700; letter-spacing: .04em; line-height: 1; display: inline-block; }
+.logo .l1 { color: #FFE2A6; }
+.logo .l2 { color: var(--gold); }
+.logo.big { font-size: 36px; text-shadow:
+  -2px 0 #3A1708, 2px 0 #3A1708, 0 -2px #3A1708, -2px -2px #3A1708, 2px -2px #3A1708,
+  0 3px 0 #8A3F12, 0 5px 0 #5A270B, 0 7px 0 #3A1708, 0 11px 16px rgba(0,0,0,.6); }
+.logo.small { font-size: 20px; margin-bottom: 4px; text-shadow:
+  -1.5px 0 #3A1708, 1.5px 0 #3A1708, 0 -1.5px #3A1708, 0 2px 0 #8A3F12, 0 4px 0 #3A1708, 0 6px 10px rgba(0,0,0,.5); }
+.hero-kled { filter: drop-shadow(0 10px 14px rgba(0,0,0,.55)); }
 
 /* ---------- layout ---------- */
 .layout { display: grid; gap: 14px; grid-template-columns: 1fr; grid-template-areas: "balance" "board" "coach" "cell" "log" "legend"; }
@@ -91,13 +112,34 @@ button:disabled { cursor: not-allowed; }
 .a-legend { grid-area: legend; }
 
 /* ---------- balance ---------- */
-.bar-row + .bar-row { margin-top: 12px; }
-.bar-head { display: flex; justify-content: space-between; font-size: 12.5px; }
-.bar-head .n { font-variant-numeric: tabular-nums; color: var(--fg); }
-.bar { height: 10px; background: var(--line); border-radius: 3px; margin-top: 5px; overflow: hidden; }
-.bar i { display: block; height: 100%; width: 0; border-radius: 3px; transition: width .35s ease; }
-.bar.b i { background: var(--bleed-bar); }
-.bar.t i { background: var(--thromb-bar); }
+.bar-row + .bar-row { margin-top: 14px; }
+.bar-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; }
+.bar-head .mname { font-family: var(--font-display); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; font-size: 12px; }
+.bar-head .mname.bleed { color: var(--bleed); }
+.bar-head .mname.thromb { color: var(--thromb); }
+.bar-head .n { font-variant-numeric: tabular-nums; color: var(--fg); font-weight: 600; }
+.bar {
+  position: relative; height: 18px; margin-top: 6px; border-radius: 9px; overflow: hidden;
+  background: #120A0D; border: 2px solid #0A0507;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,.65), 0 1px 0 rgba(255,255,255,.06);
+}
+.bar::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: 7px;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), rgba(0,0,0,.45) calc(10% - 1px) 10%);
+}
+.bar i {
+  display: block; height: 100%; width: 0; border-radius: 7px 4px 4px 7px;
+  transition: width .35s cubic-bezier(.3,.8,.4,1);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.35), inset 0 -3px 5px rgba(0,0,0,.3);
+}
+.bar.hit { animation: meterHit .45s ease; }
+@keyframes meterHit {
+  0% { box-shadow: inset 0 2px 4px rgba(0,0,0,.65), 0 0 0 0 rgba(255,255,255,.5); }
+  30% { box-shadow: inset 0 2px 4px rgba(0,0,0,.65), 0 0 0 4px rgba(255,180,120,.35); }
+  100% { box-shadow: inset 0 2px 4px rgba(0,0,0,.65), 0 0 0 0 rgba(255,255,255,0); }
+}
+.bar.b i { background: linear-gradient(180deg, #FF9A4A, var(--bleed-bar) 60%, #C94C06); }
+.bar.t i { background: linear-gradient(180deg, #A9B6FF, var(--thromb-bar) 60%, #5566D8); }
 .bal-note { margin-top: 10px; font-size: 12px; color: var(--fg-2); }
 .mission { font-size: 13px; line-height: 1.55; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
 
@@ -155,25 +197,56 @@ canvas.flowfx { position: absolute; inset: 0; width: 100%; height: 100%; pointer
 /* ---------- action bar ---------- */
 .ap-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .ap { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--fg-2); }
-.ap .pip { display: inline-block; margin-right: 4px; vertical-align: -2px; width: 13px; height: 13px; border-radius: 50%; background: var(--gold); border: 1px solid var(--gold); }
-.ap .pip.off { background: transparent; border-color: var(--line-2); }
-.ap-hint { font-size: 12px; color: var(--fg-2); }
-.actions { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@media (min-width: 560px) { .actions { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (min-width: 1040px) { .actions { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); } }
-.act {
-  min-height: 62px; background: var(--raise); border: 1px solid var(--line); border-radius: 10px; padding: 6px;
-  text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0;
+.ap { font-family: var(--font-display); font-weight: 600; }
+.ap .pip {
+  display: inline-block; margin-right: 5px; vertical-align: -3px; width: 15px; height: 15px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #FFE3A8, var(--gold) 70%); border: 2px solid #120A0C;
+  box-shadow: 0 0 8px rgba(242,184,75,.45);
 }
-.act .t { font-weight: 600; font-size: 13px; line-height: 1.25; }
-.act .s { font-size: 11px; color: var(--fg-2); line-height: 1.3; }
-.act.ready { border: 2px solid var(--gold); }
-.act:disabled { background: var(--panel); color: var(--fg-3); }
-.act:disabled .s { color: var(--fg-3); }
-.act:not(:disabled):hover { border-color: var(--gold); }
-.act.end { background: var(--gold); color: #1A0F12; border: none; font-family: var(--font-display); font-weight: 700; font-size: 15px; }
-.act.end .s { color: #3B2416; }
-.act.end:disabled { background: var(--line); color: var(--fg-3); }
+.ap .pip.off { background: #1A1013; border-color: #0E0709; box-shadow: inset 0 1px 2px rgba(0,0,0,.6); }
+.ap-hint { font-size: 12px; color: var(--fg-2); }
+.actions { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 560px) { .actions { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1040px) { .actions { grid-template-columns: repeat(auto-fit, minmax(126px, 1fr)); } }
+.act {
+  position: relative; min-height: 96px; padding: 24px 8px 8px;
+  background: linear-gradient(180deg, #33201F, #231416);
+  border: 2px solid #120A0C; border-radius: 14px;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.1), inset 0 -4px 0 rgba(0,0,0,.45), 0 3px 0 #0C0607, 0 5px 10px rgba(0,0,0,.4);
+  text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; min-width: 0;
+  transition: transform .08s ease, box-shadow .08s ease;
+}
+.act .ic { width: 26px; height: 26px; fill: none; stroke: var(--gold); stroke-width: 2; stroke-linecap: round; flex: none; }
+.act .t { font-family: var(--font-display); font-weight: 600; font-size: 13px; line-height: 1.2; }
+.act .s { font-size: 10.5px; color: var(--fg-2); line-height: 1.25; }
+.act .key {
+  position: absolute; top: 5px; left: 5px; min-width: 19px; height: 19px; padding: 0 4px;
+  display: grid; place-items: center; border-radius: 5px;
+  background: #F3E7D5; color: #241012; border-bottom: 2px solid #9A8571;
+  font-family: var(--font-display); font-weight: 700; font-size: 11px; line-height: 1;
+}
+.act .key.dark { background: #2B1114; color: #FFE3B0; border-bottom-color: #120708; }
+.act .cost {
+  position: absolute; top: 6px; right: 6px; padding: 1px 7px; border-radius: 999px;
+  background: rgba(242,184,75,.16); border: 1px solid rgba(242,184,75,.5);
+  color: var(--gold); font-size: 10.5px; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.act.ready { border-color: var(--gold); box-shadow: inset 0 2px 0 rgba(255,255,255,.14), inset 0 -4px 0 rgba(0,0,0,.45), 0 3px 0 #7A5411, 0 0 16px rgba(242,184,75,.3); }
+.act:not(:disabled):hover { filter: brightness(1.1); }
+.act:not(:disabled):active { transform: translateY(3px); box-shadow: inset 0 2px 0 rgba(255,255,255,.08), inset 0 -2px 0 rgba(0,0,0,.4); }
+.act:disabled { background: linear-gradient(180deg, #241619, #1B1012); color: var(--fg-3); box-shadow: inset 0 -3px 0 rgba(0,0,0,.4); }
+.act:disabled .ic { stroke: var(--fg-3); opacity: .6; }
+.act:disabled .cost { color: var(--fg-3); border-color: var(--line); background: none; }
+.act:disabled .key { background: #3A2328; color: var(--fg-3); border-bottom-color: #241417; }
+.act.end {
+  background: linear-gradient(180deg, #FFD37A, var(--gold) 55%, #C98E1E); color: #1A0F12;
+  border-color: #6B4A10; box-shadow: inset 0 2px 0 rgba(255,255,255,.45), inset 0 -4px 0 rgba(0,0,0,.2), 0 3px 0 #5E410E, 0 5px 10px rgba(0,0,0,.4);
+}
+.act.end .ic { stroke: #3B2416; }
+.act.end .s { color: #4A2E12; }
+.act.end .cost { display: none; }
+.act.end:disabled { background: linear-gradient(180deg, #3A2328, #2A181C); color: var(--fg-3); }
+.act.end:disabled .ic { stroke: var(--fg-3); }
 
 /* ---------- side panels ---------- */
 .coach { display: flex; gap: 12px; align-items: flex-start; }
@@ -216,7 +289,13 @@ canvas.flowfx { position: absolute; inset: 0; width: 100%; height: 100%; pointer
 .sheet ol, .sheet ul { padding-left: 1.3em; margin: 6px 0; }
 .eyebrow { font-size: 12px; letter-spacing: .06em; color: var(--fg-2); }
 .intro-hero { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
-.primary { background: var(--gold); color: #1A0F12; border: none; border-radius: 10px; padding: 12px 22px; min-height: 48px; font-family: var(--font-display); font-weight: 700; font-size: 16px; }
+.primary {
+  background: linear-gradient(180deg, #FFD37A, var(--gold) 55%, #C98E1E); color: #1A0F12;
+  border: 2px solid #6B4A10; border-radius: 12px; padding: 12px 22px; min-height: 48px;
+  font-family: var(--font-display); font-weight: 700; font-size: 16px;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.45), 0 4px 0 #5E410E, 0 7px 12px rgba(0,0,0,.45);
+}
+.primary:active { transform: translateY(3px); box-shadow: inset 0 2px 0 rgba(255,255,255,.3), 0 1px 0 #5E410E; }
 .row-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
 .result { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .result .tag { padding: 3px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; border: 1px solid; }
@@ -254,19 +333,26 @@ canvas.flowfx { position: absolute; inset: 0; width: 100%; height: 100%; pointer
 .stages { display: grid; gap: 12px; grid-template-columns: 1fr; margin-top: 18px; }
 @media (min-width: 720px) { .stages { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .stage-card {
-  display: block; width: 100%; text-align: left; background: var(--panel); border: 1px solid var(--line);
-  border-radius: 12px; padding: 14px 16px; min-height: 92px;
+  display: block; width: 100%; text-align: left; border-radius: 14px; padding: 14px 16px; min-height: 92px;
+  background: linear-gradient(180deg, #33201F, #1E1214); border: 2px solid #120A0C;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.08), 0 4px 0 #0C0607, 0 7px 14px rgba(0,0,0,.4);
+  transition: transform .1s ease, box-shadow .1s ease;
 }
-.stage-card:hover { border-color: var(--gold); }
+.stage-card:hover { border-color: var(--gold); filter: brightness(1.08); }
+.stage-card:active { transform: translateY(3px); box-shadow: inset 0 2px 0 rgba(255,255,255,.06), 0 1px 0 #0C0607; }
 .stage-card .hd { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .stage-card .no { font-family: var(--font-display); font-weight: 700; font-size: 13px; color: var(--gold); letter-spacing: .06em; }
 .stage-card .nm { font-family: var(--font-display); font-weight: 600; font-size: 16px; margin: 2px 0 4px; }
 .stage-card .ds { font-size: 12.5px; color: var(--fg-2); line-height: 1.5; }
 .stage-card .done { font-size: 12px; color: var(--good); }
+.hub-prog { margin-top: 14px; font-size: 13px; color: var(--fg-2); }
+.hub-prog b { color: var(--gold); font-variant-numeric: tabular-nums; }
 .hub-note { margin-top: 20px; font-size: 12.5px; color: var(--fg-2); line-height: 1.6; border-top: 1px solid var(--line); padding-top: 12px; }
 
 @media (prefers-reduced-motion: reduce) {
   .bar i { transition: none !important; }
+  .act, .stage-card, .primary { transition: none !important; }
+  .bar.hit { animation: none !important; }
   .tok.walking .bob { animation: none !important; }
   .vwf-strand, .fibrin-mesh line { animation: none !important; }
 }
@@ -386,6 +472,33 @@ canvas.flowfx { position: absolute; inset: 0; width: 100%; height: 100%; pointer
     <filter id="softShadow" x="-45%" y="-45%" width="190%" height="190%">
       <feGaussianBlur stdDeviation="2.2"/>
     </filter>
+
+
+    <!-- ===== action icons: 24x24, stroke uses currentColor ===== -->
+    <symbol id="ic-hook" viewBox="0 0 24 24"><path d="M12 3v7a4 4 0 0 1-8 0" /><circle cx="12" cy="18" r="3"/></symbol>
+    <symbol id="ic-fiber" viewBox="0 0 24 24"><path d="M3 7q4 3 8 0t8 0M3 12q4 3 8 0t8 0M3 17q4 3 8 0t8 0"/></symbol>
+    <symbol id="ic-bolt" viewBox="0 0 24 24"><path d="M13 2 5 13h6l-2 9 10-12h-6l2-8z" stroke-linejoin="round"/></symbol>
+    <symbol id="ic-granule" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="9.5" cy="10" r="1.6" fill="currentColor" stroke="none"/><circle cx="14" cy="12.5" r="1.6" fill="currentColor" stroke="none"/><circle cx="11" cy="15" r="1.3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="ic-txa" viewBox="0 0 24 24"><path d="M12 3c3 4 6 5 6 9a6 6 0 0 1-12 0c0-4 3-5 6-9z" stroke-linejoin="round"/><path d="M12 19a3 3 0 0 1-3-3c0-2 3-3 3-5"/></symbol>
+    <symbol id="ic-alpha" viewBox="0 0 24 24"><circle cx="6" cy="12" r="3.4"/><circle cx="18" cy="12" r="3.4"/><path d="M9.4 12h5.2"/></symbol>
+    <symbol id="ic-vessel" viewBox="0 0 24 24"><path d="M4 4c3 3 3 13 0 16M20 4c-3 3-3 13 0 16"/><path d="M9 12h6M12 9l3 3-3 3"/></symbol>
+    <symbol id="ic-pill" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="4"/><path d="M12 8v8"/></symbol>
+    <symbol id="ic-clamp" viewBox="0 0 24 24"><path d="M8 4H5v16h3M16 4h3v16h-3"/><path d="M10 12h4"/></symbol>
+    <symbol id="ic-bridge" viewBox="0 0 24 24"><circle cx="5" cy="16" r="2.6"/><circle cx="19" cy="16" r="2.6"/><path d="M5 13.4C6.5 8 17.5 8 19 13.4"/></symbol>
+    <symbol id="ic-bag" viewBox="0 0 24 24"><path d="M8 3h8v3a8 8 0 0 1-8 0z" stroke-linejoin="round"/><path d="M8 6v11a4 4 0 0 0 8 0V6"/><path d="M12 21v-3"/></symbol>
+    <symbol id="ic-spark" viewBox="0 0 24 24"><path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3.5 3.5M15.5 15.5 19 19M19 5l-3.5 3.5M8.5 15.5 5 19"/><circle cx="12" cy="12" r="2.4"/></symbol>
+    <symbol id="ic-join" viewBox="0 0 24 24"><circle cx="17" cy="12" r="4"/><path d="M3 12h8M8 8.5 11.5 12 8 15.5" stroke-linejoin="round"/></symbol>
+    <symbol id="ic-wave" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2" fill="currentColor" stroke="none"/><path d="M10 7a7 7 0 0 1 0 10M14.5 4.5a11 11 0 0 1 0 15"/></symbol>
+    <symbol id="ic-flip" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 10h8M12 7l3 3-3 3" stroke-linejoin="round"/><path d="M16 15H8M12 18l-3-3 3-3" stroke-linejoin="round"/></symbol>
+    <symbol id="ic-syringe" viewBox="0 0 24 24"><path d="m14 3 7 7M19 5l-9 9-4 1 1-4 9-9z" stroke-linejoin="round"/><path d="m5 19 3-3M3 21l2-2"/></symbol>
+    <symbol id="ic-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></symbol>
+    <symbol id="ic-gear2" viewBox="0 0 24 24"><circle cx="10" cy="12" r="3"/><path d="M10 3v3M10 18v3M3 12h3M14 12h3M5 6l2 2M13 16l2 2M15 6l-2 2M7 16l-2 2"/><path d="M19 8v6M16 11h6"/></symbol>
+    <symbol id="ic-knot" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16M8 4v16M16 4v16"/></symbol>
+    <symbol id="ic-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6l-7-3z" stroke-linejoin="round"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol>
+    <symbol id="ic-patch" viewBox="0 0 24 24"><rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-25 12 12)"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="9" cy="13.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="10.4" r="1.1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="ic-scissor" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="M7.6 16 18 4M16.4 16 6 4"/></symbol>
+    <symbol id="ic-end" viewBox="0 0 24 24"><path d="M6 4h12M6 20h12M8 4c0 5 8 5 8 0M8 20c0-5 8-5 8 0" stroke-linejoin="round"/><path d="M12 9v6"/></symbol>
+    <symbol id="ic-step" viewBox="0 0 24 24"><path d="M4 12h12M12 7l5 5-5 5" stroke-linejoin="round"/><path d="M20 5v14"/></symbol>
 
     <!-- ===== sprites ===== -->
     <symbol id="kled" viewBox="0 0 100 112">
@@ -681,6 +794,19 @@ window.Thrombo = (function () {
   }
 
   /* ---------------- progress ---------------- */
+  var ICONS = {
+    tether: 'ic-hook', collagen: 'ic-fiber', adhere: 'ic-fiber', activate: 'ic-bolt',
+    adp: 'ic-granule', txa: 'ic-txa', alpha: 'ic-alpha', vaso: 'ic-vessel', tnx: 'ic-pill',
+    integrin: 'ic-clamp', bridge: 'ic-bridge', transfuse: 'ic-bag',
+    tf: 'ic-spark', join: 'ic-join', amp: 'ic-wave', ps: 'ic-flip', treat: 'ic-syringe',
+    tenase: 'ic-gear', pro: 'ic-gear2', fxiii: 'ic-knot', shut: 'ic-shield',
+    abx: 'ic-pill', seal: 'ic-patch', hep: 'ic-shield', tpa: 'ic-scissor', give: 'ic-bag'
+  };
+  function icon(id) { return ICONS[id] || 'ic-step'; }
+  function logo(cls) {
+    return '<div class="logo ' + (cls || '') + '"><span class="l1">THROMBO</span><span class="l2">CYTE</span></div>';
+  }
+
   var PROGRESS_KEY = 'thrombocyte.cleared.v1';
   function cleared() {
     try { return JSON.parse(localStorage.getItem(PROGRESS_KEY) || '[]'); } catch (e) { return []; }
@@ -854,16 +980,16 @@ window.Thrombo = (function () {
       '<span class="chip">' + esc(st.shear) + '</span>' +
       (st.phases ? '<span class="chip phase" id="phase"></span>' : '') +
       '</div>' +
-      '<div class="top-r"><span>เทิร์น <b id="turn">1</b></span>' +
+      '<div class="top-r"><span class="turn-badge"><i>เทิร์น</i><b id="turn">1</b></span>' +
       '<button class="btn-ghost" id="btnHelp" type="button">วิธีเล่น</button>' +
       '<button class="btn-ghost" id="btnRestart" type="button">เริ่มด่านใหม่</button>' +
       '<button class="btn-ghost" id="btnHub" type="button">เลือกด่าน</button></div>' +
       '</header>' +
       '<main class="layout">' +
       '<section class="panel a-balance" aria-labelledby="balH"><h2 id="balH">สมดุล</h2>' +
-      '<div class="bar-row"><div class="bar-head"><span style="color:var(--bleed)">Bleeding</span><span class="n" id="bNum"></span></div>' +
+      '<div class="bar-row"><div class="bar-head"><span class="mname bleed">Bleeding</span><span class="n" id="bNum"></span></div>' +
       '<div class="bar b" role="meter" aria-label="Bleeding" aria-valuemin="0" aria-valuemax="' + st.maxB + '" id="bMeter"><i id="bBar"></i></div></div>' +
-      '<div class="bar-row"><div class="bar-head"><span style="color:var(--thromb)">Thrombosis</span><span class="n" id="tNum"></span></div>' +
+      '<div class="bar-row"><div class="bar-head"><span class="mname thromb">Thrombosis</span><span class="n" id="tNum"></span></div>' +
       '<div class="bar t" role="meter" aria-label="Thrombosis" aria-valuemin="0" aria-valuemax="' + st.maxT + '" id="tMeter"><i id="tBar"></i></div></div>' +
       '<div class="bal-note" id="balNote"></div>' +
       '<div class="mission"><b>ภารกิจ</b> ' + esc(st.mission) + '</div></section>' +
@@ -911,6 +1037,21 @@ window.Thrombo = (function () {
       if (!b || b.disabled) return;
       if (b.id === 'btnEnd') self.endTurn(); else self.doAction(b.getAttribute('data-act'));
     });
+    this.keyHandler = function (ev) {
+      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      var t = ev.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+      if (document.getElementById('intro') && !document.getElementById('intro').hidden) return;
+      var sum = document.getElementById('summary');
+      if (sum && !sum.hidden) return;
+      var k = ev.key.toLowerCase();
+      if (k === 'e' || k === 'enter') {
+        if (t && t.closest && t.closest('.cell')) return;
+        ev.preventDefault(); self.endTurn(); return;
+      }
+      if (self.hotkeys && self.hotkeys[k]) { ev.preventDefault(); self.doAction(self.hotkeys[k]); }
+    };
+    document.addEventListener('keydown', this.keyHandler);
     document.getElementById('btnRestart').addEventListener('click', function () { Thrombo.play(self.stage.id, self.mode); });
     document.getElementById('btnHub').addEventListener('click', function () { Thrombo.hub(); });
     document.getElementById('btnHelp').addEventListener('click', function () { Thrombo.intro(self.stage, self.mode, true); });
@@ -1178,7 +1319,7 @@ window.Thrombo = (function () {
 
   /* ---------------- panels ---------------- */
   Game.prototype.renderPanels = function () {
-    var st = this.stage, G = this.G, api = this.api, p = this.player();
+    var st = this.stage, G = this.G, api = this.api, p = this.player(), self = this;
     document.getElementById('turn').textContent = G.turn;
     if (st.phases) document.getElementById('phase').textContent = st.phases(api);
     document.getElementById('modeSub').textContent = st.modeLabel ? st.modeLabel(G.mode) : 'เกล็ดเลือด 1 เซลล์';
@@ -1194,6 +1335,15 @@ window.Thrombo = (function () {
     document.getElementById('tNum').textContent = G.thromb + ' / ' + st.maxT;
     document.getElementById('bBar').style.width = Math.min(100, G.bleed / st.maxB * 100) + '%';
     document.getElementById('tBar').style.width = Math.min(100, G.thromb / st.maxT * 100) + '%';
+    [['bMeter', 'lastB', G.bleed], ['tMeter', 'lastT', G.thromb]].forEach(function (m) {
+      var elm = document.getElementById(m[0]);
+      if (self[m[1]] != null && m[2] > self[m[1]] && elm) {
+        elm.classList.remove('hit');
+        void elm.offsetWidth;
+        elm.classList.add('hit');
+      }
+      self[m[1]] = m[2];
+    });
     document.getElementById('bMeter').setAttribute('aria-valuenow', G.bleed);
     document.getElementById('tMeter').setAttribute('aria-valuenow', G.thromb);
     document.getElementById('balNote').textContent = st.balanceNote ? st.balanceNote(api) : '';
@@ -1210,17 +1360,25 @@ window.Thrombo = (function () {
       return '<section class="panel"><h2>' + esc(sec.h) + '</h2>' + sec.html + '</section>';
     }).join('');
 
-    var html = '';
+    var html = '', slot = 0;
+    this.hotkeys = {};
     (st.actions || []).forEach(function (a) {
       if (a.hidden && a.hidden(api)) return;
       var why = G.over ? 'จบด่านแล้ว' : (G.busy ? 'กำลังเดิน' : a.check(api));
       if (!why && G.ap < a.cost) why = 'AP ไม่พอ';
       var sub = typeof a.sub === 'function' ? a.sub(api) : a.sub;
       var trap = a.trap && a.trap(api);
+      slot += 1;
+      self.hotkeys[String(slot)] = a.id;
       html += '<button type="button" class="act' + (why || trap ? '' : ' ready') + '" data-act="' + a.id + '"' + (why ? ' disabled' : '') + '>' +
-        '<span class="t">' + a.t + '</span><span class="s">' + a.cost + ' AP · ' + esc(why || sub || '') + '</span></button>';
+        '<span class="key">' + slot + '</span>' +
+        '<span class="cost">' + a.cost + ' AP</span>' +
+        '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#' + icon(a.id) + '"/></svg>' +
+        '<span class="t">' + a.t + '</span><span class="s">' + esc(why || sub || '') + '</span></button>';
     });
     html += '<button type="button" class="act end" id="btnEnd"' + (G.over || G.busy ? ' disabled' : '') + '>' +
+      '<span class="key dark">E</span>' +
+      '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-end"/></svg>' +
       '<span class="t">จบเทิร์น</span><span class="s">กระแสเลือดไหล</span></button>';
     document.getElementById('actions').innerHTML = html;
 
@@ -1336,6 +1494,9 @@ window.Thrombo = (function () {
     },
 
     hub: function () {
+      if (API.current && API.current.keyHandler) document.removeEventListener('keydown', API.current.keyHandler);
+      if (API.current && API.current.flow) API.current.flow.stop();
+      API.current = null;
       closeOverlay('intro'); closeOverlay('summary');
       var done = cleared();
       var cards = API.stages().map(function (s) {
@@ -1347,11 +1508,12 @@ window.Thrombo = (function () {
       }).join('');
       document.getElementById('app').innerHTML =
         '<div class="wrap hub">' +
-        '<div class="hub-hero"><svg width="96" height="108" aria-hidden="true"><use href="#kled"/></svg>' +
-        '<div><div class="eyebrow">THROMBOCYTE</div><h1>เส้นทางเกล็ดเลือด</h1>' +
+        '<div class="hub-hero"><svg width="112" height="126" aria-hidden="true" class="hero-kled"><use href="#kled"/></svg>' +
+        '<div>' + logo('big') + '<h1>เส้นทางเกล็ดเลือด</h1>' +
         '<p class="lede">เล่นเป็นน้องเกล็ดน้อย เกล็ดเลือดหนึ่งเซลล์ที่ต้องปิดแผลให้ได้โดยไม่ทำให้หลอดเลือดอุดตัน ' +
         'แต่ละด่านสอนหนึ่งขั้นของ hemostasis เลือกด่านที่ต้องการได้เลย</p></div></div>' +
         '<div class="stages">' + cards + '</div>' +
+        '<div class="hub-prog">ผ่านแล้ว <b>' + done.length + ' / ' + API.stages().length + '</b> ด่าน · กดเลข 1-9 เพื่อใช้แอ็กชัน และกด E เพื่อจบเทิร์นได้เมื่ออยู่ในด่าน</div>' +
         '<div class="hub-note">ร่างสื่อการสอนสำหรับอาจารย์ตรวจทาน ยังไม่ผ่านการรับรอง · ค่าตัวเลขในเกมปรับเพื่อการเล่น ไม่ใช่ค่าทางสรีรวิทยา · ' +
         'ความคืบหน้าเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น</div></div>';
       document.querySelector('.stages').addEventListener('click', function (ev) {
@@ -1365,7 +1527,7 @@ window.Thrombo = (function () {
       var modes = stage.modes || [];
       var html =
         '<div class="intro-hero"><svg width="84" height="94" aria-hidden="true"><use href="#kled"/></svg>' +
-        '<div><div class="eyebrow">THROMBOCYTE · ด่าน ' + stage.id + '</div><h1>' + esc(stage.place) + '</h1>' +
+        '<div>' + logo('small') + '<div class="eyebrow">ด่าน ' + stage.id + '</div><h1>' + esc(stage.place) + '</h1>' +
         '<div style="color:var(--fg-2)">' + esc(stage.shear) + ' · ' + esc(stage.learn) + '</div></div></div>' +
         '<p>' + stage.intro.lead + '</p>' +
         '<h2>ลำดับที่ต้องทำ</h2><ol>' + stage.intro.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>' +
@@ -1402,6 +1564,7 @@ window.Thrombo = (function () {
     play: function (id, mode) {
       var stage = window.STAGES[id];
       if (!stage) { API.hub(); return; }
+      if (API.current && API.current.keyHandler) document.removeEventListener('keydown', API.current.keyHandler);
       if (API.current && API.current.flow) API.current.flow.stop();
       API.current = null;
       document.getElementById('app').innerHTML = '';
@@ -1412,6 +1575,7 @@ window.Thrombo = (function () {
     },
 
     start: function (stage, mode) {
+      if (API.current && API.current.keyHandler) document.removeEventListener('keydown', API.current.keyHandler);
       if (API.current && API.current.flow) API.current.flow.stop();
       API.current = new Game(stage, mode);
       window.__T = API.current;
