@@ -71,12 +71,15 @@ describe("thrombocyte stages", () => {
     }
   });
 
-  it("keeps the wound reachable: the row above the wall is open water", () => {
+  it("keeps the wound reachable: the row beside the injured wall is open water", () => {
     for (const s of Object.values(stages)) {
-      const near = s.rows - 2;
-      for (let c = 0; c < s.cols; c++) {
-        expect(s.terrain(c, near, { data: {} }), `stage ${s.id} tile ${c},${near}`).toBe("lumen");
-      }
+      const rowKinds = (r: number) =>
+        Array.from({ length: s.cols }, (_, c) => s.terrain(c, r, { data: {} }));
+      const injuredTop = rowKinds(0).some((k) => k !== "wall");
+      const wallRow = injuredTop ? 0 : s.rows - 1;
+      const near = injuredTop ? 1 : s.rows - 2;
+      expect(rowKinds(wallRow).every((k) => k !== "lumen"), `stage ${s.id} wall row`).toBe(true);
+      for (const k of rowKinds(near)) expect(k, `stage ${s.id} row ${near}`).toBe("lumen");
     }
   });
 

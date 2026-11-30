@@ -1,7 +1,7 @@
 /* ด่าน 1 — หลอดเลือดฝอยผิวหนัง (แรงเฉือนต่ำ): ยึด collagen ตรง ๆ ด้วย GPVI และ α2β1 + vasoconstriction
    โหมดผู้ป่วย scurvy: collagen ที่ไม่ถูก hydroxylate ทำให้ผนังเปราะและยึดได้ไม่ดี */
 window.STAGES[1] = (function () {
-  var NEAR = 3, WALL = 4;
+  var NEAR = 1, WALL = 0;          // the knife cut opens the vessel from above
   var SURFACE = [3, 4, 5, 6, 7], LEAK = [4, 5, 6];
   var K = window.PlugKit({ near: NEAR, surface: SURFACE, leak: LEAK, allowStack: true });
 
@@ -13,6 +13,12 @@ window.STAGES[1] = (function () {
     shear: 'แรงเฉือนต่ำ',
     learn: 'ยึด collagen ตรง ๆ ด้วย GPVI และ α2β1 และบทบาทของการหดหลอดเลือด',
     cols: 11, rows: 5, ap: 3, maxB: 18, maxT: 8, holdTurns: 2,
+    art: 'stage1',
+    // line the vessel wall in the picture up with the wall row of the board
+    artRect: function (W, H) {
+      var h = H * 1.42, w = h * 16 / 9;
+      return { x: (W - w) / 2, y: -H * 0.40, w: w, h: h };
+    },
     speed: { 1: 1, 2: 1, 3: 1 },
     flowTint: 0xFFC6A0, flowBase: 0.04,
     mission: 'ปิดแผล 3 ช่องของหลอดเลือดฝอยด้วยก้อนเกล็ดเลือดที่เชื่อมแน่น และให้ก้อนอยู่ได้ 1 เทิร์น',
@@ -25,13 +31,13 @@ window.STAGES[1] = (function () {
     ],
     modeLabel: function (m) { return m === 'scurvy' ? 'ผู้ป่วยขาดวิตามินซี' : 'ผู้ป่วยปกติ'; },
 
-    terrain: function (c, r) {
-      if (r === 0) return 'wall';
+    terrain: function (c, r, G) {
       if (r === WALL) {
         if (LEAK.indexOf(c) >= 0) return 'leak';
         if (SURFACE.indexOf(c) >= 0) return 'collagen';
         return 'wall';
       }
+      if (r === 4) return 'wall';
       return 'lumen';
     },
     anchored: function (G) {
@@ -41,7 +47,7 @@ window.STAGES[1] = (function () {
     intro: {
       lead: 'มีดบาดผิวหนังตื้น ๆ หลอดเลือดฝอยขาด เลือดซึมออกช้า ๆ ที่นี่เลือดไหลช้า แรงเฉือนต่ำ เกล็ดเลือดจึงจับ collagen ได้โดยตรงไม่ต้องรอ vWF และกล้ามเนื้อเรียบของหลอดเลือดยังหดตัวช่วยลดเลือดออกได้',
       steps: [
-        'เดินลงไปที่แถวชิดผนังล่าง เหนือช่อง collagen สีน้ำตาลทอง',
+        'เดินขึ้นไปที่แถวชิดผนังบน ใต้ช่อง collagen ที่รอยมีดบาดเปิดไว้',
         '<b>ยึด collagen</b> ด้วย GPVI และ α2β1 ที่แรงเฉือนต่ำยึดได้ทันทีโดยไม่ต้องจับ vWF ก่อน',
         '<b>Activate</b> แล้วปล่อย <b>serotonin และ TXA₂</b> ให้หลอดเลือดหดตัว เลือดออกลดลงทันที',
         'ปล่อย <b>ADP</b> เรียกเกล็ดเลือดที่ลอยผ่านมาปิดแผลช่องที่เหลือ แล้วปล่อย <b>α-granule</b> ให้ fibrinogen เชื่อมก้อน',
@@ -81,8 +87,8 @@ window.STAGES[1] = (function () {
       G.data = { dense: 3, alpha: 2, vaso: 0, vasoTurns: 0, alphaTurns: 0, surfaceNow: 0, stackedNow: 0 };
       G.stats = { recruited: 0, stacked: 0, adhereTurn: null, vaso: 0, adp: 0, alpha: 0 };
       api.add('player', 1, 2, { state: 'resting', face: 1 });
-      [[0, 3], [3, 1], [8, 3], [9, 1]].forEach(function (p) { api.add('plt', p[0], p[1], { state: 'flow' }); });
-      [[2, 2], [5, 2], [7, 1], [10, 2]].forEach(function (p) { api.add('rbc', p[0], p[1], {}); });
+      [[0, 1], [3, 1], [8, 1], [9, 2]].forEach(function (p) { api.add('plt', p[0], p[1], { state: 'flow' }); });
+      [[2, 2], [5, 3], [7, 2], [10, 3]].forEach(function (p) { api.add('rbc', p[0], p[1], {}); });
       api.log('ผิวหนังถูกมีดบาด หลอดเลือดฝอยขาด collagen ใต้ผนังถูกเผย 5 ช่อง เลือดเริ่มซึม', '');
       if (G.mode === 'scurvy') api.log('ผู้ป่วยขาดวิตามินซี collagen ไม่ถูก hydroxylate ผนังหลอดเลือดเปราะ เลือดซึมมากกว่าปกติ', 'bad');
     },
@@ -104,6 +110,7 @@ window.STAGES[1] = (function () {
     },
     cellInfo: function (api, k, c, r) {
       if (k === 'wall') return 'endothelium ปกติของหลอดเลือดฝอย ผนังบางชั้นเดียว';
+      if (r === 0) return 'ผนังด้านที่ถูกมีดบาด';
       if (k === 'collagen') return 'collagen ใต้ผนังที่ถูกเผย ที่แรงเฉือนต่ำ GPVI และ α2β1 จับได้โดยตรง';
       if (k === 'leak') return K.sealed(api, c) ? 'แผลที่ปิดแล้ว' : 'แผล: เลือดซึมออก 1 หน่วยทุกเทิร์น';
       return 'ช่องหลอดเลือดฝอย กระแสพาไป 1 ช่องต่อเทิร์น เลือดไหลช้าทั้งหลอด';
@@ -221,9 +228,9 @@ window.STAGES[1] = (function () {
     },
     onDriftStep: function (api, e) { return K.capture(api, e); },
     spawn: function (api) {
-      if (!api.at(0, 3) && api.rnd() < 0.6) api.add('plt', 0, 3, { state: 'flow' });
-      if (!api.at(0, 1) && api.rnd() < 0.5) api.add('plt', 0, 1, { state: 'flow' });
-      if (!api.at(0, 2) && api.rnd() < 0.6) api.add('rbc', 0, 2, {});
+      if (!api.at(0, 1) && api.rnd() < 0.6) api.add('plt', 0, 1, { state: 'flow' });
+      if (!api.at(0, 2) && api.rnd() < 0.5) api.add('plt', 0, 2, { state: 'flow' });
+      if (!api.at(0, 3) && api.rnd() < 0.6) api.add('rbc', 0, 3, {});
     },
     afterDrift: function (api) {
       var G = api.G;
@@ -251,8 +258,8 @@ window.STAGES[1] = (function () {
       var G = api.G, p = api.P();
       if (G.held) return 'แผลปิดครบแล้ว กดจบเทิร์นเพื่อดูว่าก้อนอยู่ตัว';
       if (p.state === 'resting') {
-        if (K.aboveSurface(p)) return 'อยู่เหนือ collagen แล้ว กด ยึด collagen ได้เลย ที่แรงเฉือนต่ำไม่ต้องรอ vWF';
-        return 'เดินลงไปแถวชิดผนังล่าง แล้วเลื่อนไปอยู่เหนือช่อง collagen';
+        if (K.aboveSurface(p)) return 'อยู่ชิด collagen แล้ว กด ยึด collagen ได้เลย ที่แรงเฉือนต่ำไม่ต้องรอ vWF';
+        return 'เดินขึ้นไปแถวชิดผนังบน แล้วเลื่อนไปอยู่ใต้ช่อง collagen ตรงรอยบาด';
       }
       if (p.state === 'adhered') return 'ยึดติดแล้ว กด Activate เพื่อเปลี่ยนรูปร่างและเปิดคลังแกรนูล';
       if (G.data.vasoTurns === 0 && G.stats.vaso === 0) return 'ลองหดหลอดเลือดก่อน เป็นกลไกแรกสุดที่ร่างกายใช้ลดเลือดออกในหลอดเลือดฝอย';

@@ -1,5 +1,5 @@
 // Builds the single-file Thrombocyte game from games/ sources into public/games/.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -7,10 +7,22 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
 
 const stages = [1, 2, 3, 4, 5, 6].map((n) => read(`games/stages/stage${n}.js`)).join('\n');
+
+// stage artwork is inlined, so the game stays a single file that works offline
+const artDir = join(root, 'games/art');
+const art = {};
+if (existsSync(artDir)) {
+  for (const f of readdirSync(artDir).filter((n) => /\.(webp|png|jpg|jpeg)$/i.test(n))) {
+    const ext = f.split('.').pop().toLowerCase();
+    const mime = ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg';
+    art[f.replace(/\.[^.]+$/, '')] = `data:${mime};base64,${readFileSync(join(artDir, f)).toString('base64')}`;
+  }
+}
+const artJs = `window.ART = ${JSON.stringify(art)};`;
 const html = read('games/template.html')
   .replace('{{STYLE}}', () => read('games/shared/style.css').trim())
   .replace('{{DEFS}}', () => read('games/shared/defs.html').trim())
-  .replace('{{PLUGKIT}}', () => read('games/shared/plugkit.js').trim())
+  .replace('{{PLUGKIT}}', () => artJs + '\n' + read('games/shared/plugkit.js').trim())
   .replace('{{ENGINE}}', () => read('games/shared/engine.js').trim())
   .replace('{{STAGES}}', () => stages.trim());
 
@@ -23,7 +35,7 @@ const html3d = read('games/template-3d.html')
   .replace('{{STYLE}}', () => read('games/shared/style.css').trim())
   .replace('{{STYLE3D}}', () => read('games/shared/style3d.css').trim())
   .replace('{{DEFS}}', () => read('games/shared/defs.html').trim())
-  .replace('{{PLUGKIT}}', () => read('games/shared/plugkit.js').trim())
+  .replace('{{PLUGKIT}}', () => artJs + '\n' + read('games/shared/plugkit.js').trim())
   .replace('{{ENGINE}}', () => read('games/shared/engine.js').trim())
   .replace('{{RENDER3D}}', () => read('games/shared/render3d.js').trim())
   .replace('{{STAGE}}', () => read('games/stages/stage1.js').trim());

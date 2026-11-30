@@ -463,13 +463,27 @@ window.Thrombo = (function () {
     g.appendChild(this.tissueBand(topY, -1, 'url(#wallTop)'));
     g.appendChild(this.tissueBand(botY, 1, 'url(#wallBottom)'));
 
+    // a stage with artwork lays it over the painted scene, which stays as the fallback
+    var art = st.art && window.ART && window.ART[st.art];
+    if (art) {
+      // a stage can place its plate so that the vessel in the picture lines up with the board
+      var box = st.artRect ? st.artRect(W, H) : { x: 0, y: 0, w: W, h: H };
+      el('image', {
+        href: art, x: box.x, y: box.y, width: box.w, height: box.h,
+        preserveAspectRatio: st.artRect ? 'xMidYMid meet' : 'xMidYMid slice',
+        filter: 'url(#artSoft)'
+      }, g);
+      el('rect', { x: 0, y: 0, width: W, height: H, fill: '#140810', opacity: 0.3 }, g);
+    }
+
     // per-tile features on the wall rows
     var feat = el('g', {}, g);
     for (var c = 0; c < st.cols; c++) {
       for (var r = 0; r < st.rows; r++) {
         var k = api.kind(c, r);
         if (k === 'lumen' || k === 'wall') continue;
-        this.paintTile(feat, k, c, r);
+        if (art) this.markTile(feat, k, c, r);
+        else this.paintTile(feat, k, c, r);
       }
     }
     if (st.scene) st.scene(api, g, { cx: cx, cy: cy, el: el, S: S, HH: HH, W: W, H: H });
@@ -494,6 +508,21 @@ window.Thrombo = (function () {
       el('ellipse', { cx: ex.toFixed(1), cy: ey.toFixed(1), rx: 3.1, ry: 2.2, fill: '#D59FA6', opacity: '0.45' }, lining);
     }
     return g;
+  };
+
+  // over artwork the tiles only need a readable marker, not a second drawing
+  var MARK = { collagen: '#D9B98A', vwf: '#5ED6C2', leak: '#F2761F', wound: '#F2761F', tf: '#9A86D8' };
+  Game.prototype.markTile = function (parent, kind, c, r) {
+    var color = MARK[kind] || '#F2B84B';
+    var g = el('g', {}, parent);
+    el('polygon', {
+      points: hexPts(cx(c), cy(c, r), S - 1.5), fill: color, 'fill-opacity': 0.3,
+      stroke: color, 'stroke-width': 1.6, 'stroke-opacity': 0.85
+    }, g);
+    el('polygon', {
+      points: hexPts(cx(c), cy(c, r), S - 4.5), fill: 'none',
+      stroke: '#1A0A0C', 'stroke-width': 1, 'stroke-opacity': 0.35
+    }, g);
   };
 
   Game.prototype.paintTile = function (parent, kind, c, r) {
