@@ -148,6 +148,26 @@ window.Thrombo = (function () {
 
   /* ---------------- progress ---------------- */
   var FIELD_SEQ = 0;
+
+  /* ---- น้องเกล็ดน้อย poses: raster art in window.SPRITES, the SVG symbol is the fallback ---- */
+  var STATE_POSE = { resting: 'float', tethered: 'st_tethered', adhered: 'st_adhered', activated: 'st_activated', procoagulant: 'st_procoag' };
+  var PANEL_POSE = { resting: 'st_resting', tethered: 'st_tethered', adhered: 'st_adhered', activated: 'st_activated', procoagulant: 'st_procoag' };
+  var ACTION_POSE = {
+    adp: 'orb', alpha: 'orb', txa: 'vibrate', amp: 'vibrate', vaso: 'vibrate',
+    activate: 'fists', integrin: 'fists', ps: 'fists',
+    shut: 'shield', hep: 'shield',
+    tf: 'throw', treat: 'throw', give: 'throw', transfuse: 'throw', tnx: 'throw', abx: 'throw', seal: 'throw',
+    tpa: 'swing', bridge: 'hands_glow', fxiii: 'hands_glow', tenase: 'hands_glow', pro: 'hands_glow', join: 'hands_glow'
+  };
+  function sprite(name) { return (window.SPRITES && window.SPRITES[name]) || null; }
+  function poseImg(name, height, cls) {
+    var s = sprite(name);
+    if (!s) {
+      return '<svg width="' + Math.round(height * 0.9) + '" height="' + height + '" aria-hidden="true" class="' + (cls || '') + '"><use href="#kled"/></svg>';
+    }
+    var w = Math.round(s.w * height / s.h);
+    return '<img class="pose ' + (cls || '') + '" src="' + s.src + '" width="' + w + '" height="' + height + '" alt="" aria-hidden="true">';
+  }
   var ICONS = {
     tether: 'ic-hook', collagen: 'ic-fiber', adhere: 'ic-fiber', activate: 'ic-bolt',
     adp: 'ic-granule', txa: 'ic-txa', alpha: 'ic-alpha', vaso: 'ic-vessel', tnx: 'ic-pill',
@@ -296,12 +316,14 @@ window.Thrombo = (function () {
     if (!path.length) return false;
     var p = this.player();
     this.G.busy = true;
+    this.walking = true;
     var tok = this.tokEls[p.id];
     if (tok) tok.classList.add('walking');
     var i = 0;
     function stepOnce() {
       if (i >= path.length) {
         self.G.busy = false;
+        self.walking = false;
         if (tok) tok.classList.remove('walking');
         self.render();
         if (done) done();
@@ -318,6 +340,40 @@ window.Thrombo = (function () {
     stepOnce();
     return true;
   };
+  Game.prototype.currentPose = function (e) {
+    if (this.posePulse && this.posePulse.until > Date.now()) return this.posePulse.name;
+    if (this.walking) return 'run';
+    if (this.G.over) return this.G.over === 'win' ? 'cheer' : 'surprised';
+    return STATE_POSE[e.state || 'resting'] || 'float';
+  };
+  // a short reaction pose, then back to whatever the cell's state shows
+  Game.prototype.flash = function (name, ms) {
+    if (!sprite(name)) return;
+    var self = this, dur = ms || 1000;
+    this.posePulse = { name: name, until: Date.now() + dur };
+    clearTimeout(this.poseTimer);
+    this.poseTimer = setTimeout(function () {
+      self.posePulse = null;
+      if (self.svg && self.svg.isConnected) { self.renderTokens(); self.renderPortraits(); }
+    }, dur + 20);
+  };
+  Game.prototype.coachPose = function () {
+    var G = this.G, st = this.stage;
+    if (this.posePulse && this.posePulse.until > Date.now() && this.posePulse.name === 'surprised') return 'surprised';
+    if (G.over) return G.over === 'win' ? 'cheer' : 'dizzy';
+    if (G.held) return 'cheer';
+    if (G.bleed >= st.maxB * 0.75 || G.thromb >= st.maxT * 0.75) return 'dizzy';
+    var last = G.log[0];
+    if (last && last.turn === G.turn && last.cls === 'good' && /เชื่อม|เรียก|ปิด|ประกอบ/.test(last.text)) return 'pair_highfive';
+    return document.querySelector('.act.ready:not(.end)') ? 'point' : 'think';
+  };
+  Game.prototype.renderPortraits = function () {
+    var p = this.player();
+    var coach = document.getElementById('coachPose'), who = document.getElementById('whoPose');
+    if (coach) coach.innerHTML = poseImg(this.coachPose(), 54);
+    if (who && p) who.innerHTML = poseImg(PANEL_POSE[p.state || 'resting'] || 'st_resting', 62);
+  };
+
   Game.prototype.face = function (e, dx) {
     if (!dx) return;
     e.face = dx > 0 ? 1 : -1;
@@ -354,10 +410,10 @@ window.Thrombo = (function () {
       '<span class="ap-hint" id="apHint"></span></div>' +
       '<div class="actions" id="actions"></div></section>' +
       '<section class="panel a-coach" aria-labelledby="coachH"><h2 id="coachH">น้องเกล็ดน้อยบอกว่า</h2>' +
-      '<div class="coach"><svg width="40" height="45" aria-hidden="true"><use href="#kled"/></svg>' +
+      '<div class="coach"><span class="pose-slot coach-slot" id="coachPose"></span>' +
       '<div><p id="coach" aria-live="polite"></p><div class="info" id="cellInfo">แตะช่องใดก็ได้บนกระดานเพื่อดูว่ามันคืออะไร</div></div></div></section>' +
       '<div class="a-cell">' +
-      '<section class="panel"><div class="who"><svg width="52" height="58" aria-hidden="true"><use href="#kled"/></svg>' +
+      '<section class="panel"><div class="who"><span class="pose-slot who-slot" id="whoPose"></span>' +
       '<div><div class="nm">น้องเกล็ดน้อย</div><div class="sub" id="modeSub"></div></div></div></section>' +
       '<section class="panel" aria-labelledby="ladH"><h2 id="ladH">สถานะเซลล์</h2><ol class="ladder" id="ladder"></ol>' +
       '<div class="warn" id="ladWarn" style="margin-top:10px"></div></section>' +
@@ -586,7 +642,12 @@ window.Thrombo = (function () {
       el('rect', { x: -12, y: 13, width: 24, height: 4, rx: 2 }, an);
       var bob = el('g', { class: 'bob' }, g);
       var flip = el('g', { class: 'flip' }, bob);
-      el('use', { href: '#kled', x: -16, y: -19, width: 32, height: 36 }, flip);
+      if (sprite('float')) {
+        el('image', { class: 'kimg', href: sprite('float').src, x: -16, y: -19, width: 32, height: 36 }, flip);
+        g.classList.add('raster');
+      } else {
+        el('use', { href: '#kled', x: -16, y: -19, width: 32, height: 36 }, flip);
+      }
       var lk = el('g', { class: 'link' }, g);
       el('line', { x1: -20, y1: 0, x2: -15, y2: 0 }, lk);
       el('line', { x1: 15, y1: 0, x2: 20, y2: 0 }, lk);
@@ -624,7 +685,7 @@ window.Thrombo = (function () {
       if (e.jump) g.style.transition = 'none';
       g.style.transform = 'translate(' + cx(e.c) + 'px,' + cy(e.c, e.r) + 'px)';
       if (e.jump) { g.getBoundingClientRect(); g.style.transition = ''; e.jump = false; }
-      var cls = 'tok' + (g.classList.contains('walking') ? ' walking' : '');
+      var cls = 'tok' + (g.classList.contains('walking') ? ' walking' : '') + (g.classList.contains('raster') ? ' raster' : '');
       if (e.kind === 'player') cls += ' s-' + (e.state || 'resting');
       if (e.stable) cls += ' stable';
       if (e.kind === 'plt') cls += e.state === 'plug' ? ' plug' : ' flowing';
@@ -633,6 +694,17 @@ window.Thrombo = (function () {
         g.style.setProperty('--kled-pods', (e.state === 'activated' || e.state === 'procoagulant') ? 'inline' : 'none');
         var flip = g.querySelector('.flip');
         if (flip) flip.setAttribute('transform', e.face === -1 ? 'scale(-1,1)' : 'scale(1,1)');
+        var kimg = g.querySelector('.kimg');
+        if (kimg) {
+          var s = sprite(self.currentPose(e)) || sprite('float');
+          // size by the body, not the picture, so poses with effects keep the same cell size
+          var k = 41 / s.bh, bw = s.w * k, bh = s.h * k;
+          kimg.setAttribute('href', s.src);
+          kimg.setAttribute('width', bw.toFixed(1));
+          kimg.setAttribute('height', bh.toFixed(1));
+          kimg.setAttribute('x', (-(s.bx + s.bw / 2) * k).toFixed(1));
+          kimg.setAttribute('y', (16 - (s.by + s.bh) * k).toFixed(1));
+        }
       }
       if (e.kind === 'plt') {
         var u = g.querySelector('use');
@@ -783,11 +855,13 @@ window.Thrombo = (function () {
       return '<li class="' + l.cls + '"><b>เทิร์น ' + l.turn + '</b> · ' + l.text + '</li>';
     }).join('');
     document.getElementById('legend').innerHTML = (st.legend || []).map(function (L) {
-      var mark = L.sprite
+      var mark = (L.sprite === 'kled' && sprite('st_resting')) ? poseImg('st_resting', 22)
+        : L.sprite
         ? '<svg width="18" height="20" aria-hidden="true"><use href="#' + L.sprite + '"/></svg>'
         : '<span class="' + (L.dot ? 'dot' : 'sw') + '" style="background:' + L.color + (L.border ? ';border:' + L.border : '') + '"></span>';
       return '<div>' + mark + ' ' + esc(L.text) + '</div>';
     }).join('');
+    this.renderPortraits();
   };
 
   Game.prototype.render = function () { this.renderCells(); this.renderTokens(); this.renderPanels(); };
@@ -799,7 +873,11 @@ window.Thrombo = (function () {
     var a = (this.stage.actions || []).filter(function (x) { return x.id === id; })[0];
     if (!a || (a.hidden && a.hidden(api)) || a.check(api) || G.ap < a.cost) return;
     G.ap -= a.cost;
+    var before = G.log.length;
     a.run(api);
+    var newest = G.log.length > before ? G.log[0] : null;
+    if (newest && newest.cls === 'bad') this.flash('surprised', 1200);
+    else if (ACTION_POSE[id]) this.flash(ACTION_POSE[id], 1000);
     this.render();
   };
 
@@ -840,7 +918,12 @@ window.Thrombo = (function () {
     G.busy = true;
     st.endTurn(api);
     if (G.over) { G.busy = false; return; }
+    var pl = this.player(), was = pl ? pl.c + ',' + pl.r : '';
     if (st.flowDrift !== false) this.drift();
+    if (pl) {
+      if (pl.jump) this.flash('upside', 1300);                  // swept past the wound
+      else if (pl.c + ',' + pl.r !== was) this.flash('swim', 800); // carried along by the flow
+    }
     if (st.afterDrift) st.afterDrift(api);
     if (G.over) { G.busy = false; return; }
 
@@ -865,6 +948,7 @@ window.Thrombo = (function () {
   Game.prototype.finish = function (res) {
     var st = this.stage, G = this.G, self = this;
     G.over = res;
+    this.posePulse = null;
     this.addLog(st.endLog ? st.endLog(res) : (res === 'win' ? 'ผ่านด่าน' : 'จบด่าน'), res === 'win' ? 'good' : 'bad');
     if (res === 'win') markCleared(st.id);
     this.render();
@@ -904,7 +988,7 @@ window.Thrombo = (function () {
       }).join('');
       document.getElementById('app').innerHTML =
         '<div class="wrap hub">' +
-        '<div class="hub-hero"><svg width="112" height="126" aria-hidden="true" class="hero-kled"><use href="#kled"/></svg>' +
+        '<div class="hub-hero">' + poseImg('wave', 140, 'hero-kled') +
         '<div>' + logo('big') + '<h1>เส้นทางเกล็ดเลือด</h1>' +
         '<p class="lede">เล่นเป็นน้องเกล็ดน้อย เกล็ดเลือดหนึ่งเซลล์ที่ต้องปิดแผลให้ได้โดยไม่ทำให้หลอดเลือดอุดตัน ' +
         'แต่ละด่านสอนหนึ่งขั้นของ hemostasis เลือกด่านที่ต้องการได้เลย</p></div></div>' +
@@ -922,7 +1006,7 @@ window.Thrombo = (function () {
     intro: function (stage, mode, resume) {
       var modes = stage.modes || [];
       var html =
-        '<div class="intro-hero"><svg width="84" height="94" aria-hidden="true"><use href="#kled"/></svg>' +
+        '<div class="intro-hero">' + poseImg('present', 104, 'hero-kled') +
         '<div>' + logo('small') + '<div class="eyebrow">ด่าน ' + stage.id + '</div><h1>' + esc(stage.place) + '</h1>' +
         '<div style="color:var(--fg-2)">' + esc(stage.shear) + ' · ' + esc(stage.learn) + '</div></div></div>' +
         '<p>' + stage.intro.lead + '</p>' +
@@ -994,7 +1078,8 @@ window.Thrombo = (function () {
       var next = window.STAGES[st.id + 1];
       var html =
         '<div class="eyebrow">สรุปการเรียนรู้ · ด่าน ' + st.id + (st.modeLabel ? ' · ' + esc(st.modeLabel(G.mode)) : '') + '</div>' +
-        '<div class="result"><h1>' + esc(sum.title(res, game.api)) + '</h1>' +
+        '<div class="result">' + poseImg(win ? 'arms_up' : res === 'bleeding' ? 'dizzy' : 'gasp', 96, 'hero-kled') +
+        '<h1>' + esc(sum.title(res, game.api)) + '</h1>' +
         '<span class="tag ' + (win ? 'win' : 'lose') + '">' + (win ? '✓ ผ่านด่าน' : '✕ ยังไม่ผ่าน') + '</span></div>' +
         '<p>' + sum.lesson(res, game.api) + '</p>' +
         '<h2>ผลการเล่น</h2><table class="stats">' + rows + '</table>' +

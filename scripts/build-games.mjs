@@ -18,7 +18,18 @@ if (existsSync(artDir)) {
     art[f.replace(/\.[^.]+$/, '')] = `data:${mime};base64,${readFileSync(join(artDir, f)).toString('base64')}`;
   }
 }
-const artJs = `window.ART = ${JSON.stringify(art)};`;
+// น้องเกล็ดน้อย poses, with each pose's body box so the engine can size them alike
+const spriteDir = join(root, 'games/sprites');
+const sprites = {};
+if (existsSync(join(spriteDir, 'meta.json'))) {
+  const meta = JSON.parse(readFileSync(join(spriteDir, 'meta.json'), 'utf8'));
+  for (const [name, m] of Object.entries(meta)) {
+    const file = join(spriteDir, `${name}.webp`);
+    if (!existsSync(file)) continue;
+    sprites[name] = { ...m, src: `data:image/webp;base64,${readFileSync(file).toString('base64')}` };
+  }
+}
+const artJs = `window.ART = ${JSON.stringify(art)};\nwindow.SPRITES = ${JSON.stringify(sprites)};`;
 const html = read('games/template.html')
   .replace('{{STYLE}}', () => read('games/shared/style.css').trim())
   .replace('{{DEFS}}', () => read('games/shared/defs.html').trim())
@@ -35,7 +46,7 @@ const html3d = read('games/template-3d.html')
   .replace('{{STYLE}}', () => read('games/shared/style.css').trim())
   .replace('{{STYLE3D}}', () => read('games/shared/style3d.css').trim())
   .replace('{{DEFS}}', () => read('games/shared/defs.html').trim())
-  .replace('{{PLUGKIT}}', () => artJs + '\n' + read('games/shared/plugkit.js').trim())
+  .replace('{{PLUGKIT}}', () => `window.SPRITES = ${JSON.stringify(sprites)};` + '\n' + read('games/shared/plugkit.js').trim())
   .replace('{{ENGINE}}', () => read('games/shared/engine.js').trim())
   .replace('{{RENDER3D}}', () => read('games/shared/render3d.js').trim())
   .replace('{{STAGE}}', () => read('games/stages/stage1.js').trim());
